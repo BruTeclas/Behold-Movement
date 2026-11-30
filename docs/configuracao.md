@@ -27,7 +27,10 @@ Se a mesma pessoa se inscrever de novo com o mesmo telefone, a linha dela na pla
 | Arquivo | O que é |
 |---|---|
 | `behold-movement.html` | Primeira versão do site (formato Artifact do Claude); só referência, não é publicada |
-| `site/index.html`, `site/sites-incriveis.css`, `site/sites-incriveis.js` | O site publicado; edite estes arquivos diretamente |
+| `site/index.html` | O site publicado (textos, estilo, formulário e mapa); edite diretamente |
+| `site/movimento.js` | As animações do site, com GSAP (veja *Movimento do site*) |
+| `site/vendor/gsap/` | GSAP 3.13.0, ScrollTrigger e SplitText, copiados do pacote `gsap` do npm (licença sem custo da GSAP) |
+| `.claude/skills/` | Skills de design e animação para o Claude Code (veja o `README.md` da pasta) |
 | `deploy/coolify.Dockerfile` | Dockerfile autocontido para colar no Coolify (gerado) |
 | `Dockerfile`, `deploy/nginx.conf` | Imagem do site quando o deploy vem do Git |
 | `n8n/*.json` | Os 5 workflows do n8n (gerados; veja *Configurar o n8n*) |
@@ -35,8 +38,19 @@ Se a mesma pessoa se inscrever de novo com o mesmo telefone, a linha dela na pla
 | `scripts/build-n8n.py` | Gera os workflows do n8n |
 | `scripts/build-planilha.py` | Gera o modelo da planilha (.xlsx) |
 | `scripts/simular-n8n.js`, `scripts/testar-fluxos.js` | Simulador e testes dos workflows, sem tocar em nada real (veja *Testes*) |
+| `scripts/testar-site.js` | Testes do site no navegador, com o webhook e o ViaCEP simulados (veja *Testes*) |
 
 Para mudar o site, edite os arquivos da pasta `site/` e publique de novo no Coolify (Redeploy). O treinamento (data, horário e local) fica no bloco `CONFIG.TREINAMENTO` de `site/index.html`.
+
+### Movimento do site
+
+O movimento fica todo em `site/movimento.js` e segue uma regra: animar só onde ajuda a contar a história.
+
+- **Abertura:** as letras de BEHOLD sobem uma a uma e o ponto cai no fim, como um ponto final.
+- **Duas cenas presas à rolagem:** o "Não é um evento..." riscado frase a frase e o mapa do Brasil que acende a partir de Taboão da Serra. Elas usam a variável CSS `--p` (de 0 a 1), e o CSS de cada cena decide o que acontece em cada trecho.
+- **O resto só aparece:** títulos sobem por trás de uma máscara (`data-r="linhas"`), blocos sobem um pouco (`data-r="sobe"`), listas entram em sequência curta (`data-r="lista"`), linhas se desenham (`data-regua`) e a cor de fundo viaja entre as seções (`data-tom="azul|preto|papel"`).
+- **Movimento reduzido:** quem pediu menos movimento no celular ou no computador vê a página sem cenas presas e sem deslocamentos, só com esmaecimentos curtos. Para conferir, abra o site com `?reduced=1` no fim do endereço.
+- **Sem JavaScript, ou se o GSAP não carregar:** todo o conteúdo aparece normalmente, com as cenas no estado final.
 
 ## Publicar o site no Coolify (VPS)
 
@@ -107,6 +121,12 @@ Os números que recebem ficam em `whatsapp_destinatarios`, no nó **Configuraç�
 npm i luxon n8n-workflow@1 && npm pack @fazer-ai/n8n-nodes-chatwoot && tar -xzf fazer-ai-n8n-nodes-chatwoot-*.tgz
 # depois, no repositório:
 node scripts/testar-fluxos.js <essa pasta> <essa pasta>/package/dist/nodes/Chatwoot
+```
+
+`scripts/testar-site.js` abre o site num navegador (Playwright) e confere o movimento completo, o reduzido, a página sem JavaScript e sem GSAP, e o formulário: erros, CEP, frente escolhida e os campos enviados ao n8n. O webhook e o ViaCEP são simulados, então nenhuma inscrição de verdade é criada.
+
+```
+PW=<pasta>/node_modules/playwright-core node scripts/testar-site.js site /tmp/testes-site
 ```
 
 ## Textos escritos pela IA

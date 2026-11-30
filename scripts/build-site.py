@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Empacota o site para o Coolify sem Git (deploy/coolify.Dockerfile).
 
-O site publicado é a pasta site/ (index.html, sites-incriveis.css e
-sites-incriveis.js), editada diretamente. Este script NÃO gera nem altera
+O site publicado é a pasta site/ (index.html, movimento.js e o GSAP em
+vendor/gsap/), editada diretamente. Este script NÃO gera nem altera
 site/index.html: só embute a pasta site/ e a configuração do nginx num
 Dockerfile autocontido, para colar no Coolify (recurso "Dockerfile", sem Git).
 

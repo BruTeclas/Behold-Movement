@@ -12,964 +12,702 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sites-incriveis.css">
-<script src="sites-incriveis.js" defer></script>
+<script>
+/* Movimento: "mov" (completo) ou "reduz" (quem pediu menos movimento ao sistema, ou ?reduced=1).
+   Se o movimento.js não rodar em 4 s, a página volta ao estado estático, com tudo visível. */
+(function (r) {
+  var menos = /[?&]reduced=1/.test(location.search) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  r.classList.add("js", menos ? "reduz" : "mov");
+  setTimeout(function () { if (!window.__beholdMov) r.classList.remove("js", "mov", "reduz"); }, 4000);
+})(document.documentElement);
+</script>
+<script src="vendor/gsap/gsap.min.js?v=3.13.0" defer></script>
+<script src="vendor/gsap/ScrollTrigger.min.js?v=3.13.0" defer></script>
+<script src="vendor/gsap/SplitText.min.js?v=3.13.0" defer></script>
+<script src="movimento.js?v=1" defer></script>
 <style>
 /* ===================== identidade ===================== */
 :root {
   --azul: #1F5BF2;
-  --azul-mapa: #3D72F5;
   --azul-claro: #7FA2FF;   /* só sobre preto */
   --preto: #16171C;
   --papel: #EBE9E4;
-  --suave-papel: #4A4E58;
-  --suave-preto: #9A9DA6;
+  --suave-papel: #4A4E58;  /* texto secundário sobre papel (7:1) */
+  --suave-preto: #9A9DA6;  /* texto secundário sobre preto (6,9:1) */
+  --erro: #FF6B61;
 
-  --fx-fundo: var(--azul);
-  --fx-tinta: var(--papel);
+  /* cor da página: o movimento.js faz estas duas viajarem entre as seções */
+  --fundo: var(--azul);
+  --tinta: var(--papel);
 
   --display: "Anton", "Impact", "Arial Narrow", sans-serif;
   --texto: "Archivo", "Helvetica Neue", Arial, sans-serif;
 
-  /* escala tipográfica: 15 / 18 / 24 / 40 / 72 / 128 */
+  /* escala tipográfica */
   --t15: 0.9375rem;
   --t18: 1.125rem;
   --t24: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
-  --t40: clamp(2rem, 1.4rem + 2.4vw, 2.5rem);
-  --t72: clamp(2.75rem, 1.6rem + 5vw, 4.5rem);
-  --t128: clamp(3.5rem, 1.5rem + 8.6vw, 8rem);
+  --t40: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  --t72: clamp(2.5rem, 1.5rem + 4.4vw, 4.5rem);
+  --t104: clamp(3rem, 1.4rem + 6.6vw, 6.5rem);
 
-  /* espaço: 8 / 16 / 24 / 40 / 64 / 104 / 168 */
-  --e1: 8px; --e2: 16px; --e3: 24px; --e4: 40px; --e5: 64px; --e6: 104px; --e7: 168px;
+  /* espaço: 8 / 16 / 24 / 40 / 64 / 104 */
+  --e1: 8px; --e2: 16px; --e3: 24px; --e4: 40px; --e5: 64px; --e6: 104px;
+  --secao: clamp(96px, 9vw + 48px, 168px);
   --lateral: clamp(20px, 6.6vw, 96px);
   --topo: 64px;
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--azul) var(--preto); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0;
-  background: var(--fx-fundo);
-  color: var(--fx-tinta);
+  background: var(--fundo);
+  color: var(--tinta);
   font-family: var(--texto);
   font-size: var(--t18);
   line-height: 1.5;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
-h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, blockquote, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 0.18em; }
+button, a, input, select, label { touch-action: manipulation; }
 ::selection { background: var(--preto); color: var(--papel); }
+[data-tom="preto"] ::selection, .quadro-form ::selection { background: var(--azul); color: var(--papel); }
+:focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 3px; border-radius: 4px; }
+[data-tom="papel"] :focus-visible { outline-color: var(--azul); }
 
 .display {
   font-family: var(--display);
   font-weight: 400;
   text-transform: uppercase;
-  line-height: 0.92;
+  line-height: 0.94;
   letter-spacing: 0.005em;
+  text-wrap: balance;
 }
-.rotulo {
-  font-family: var(--texto);
-  font-weight: 800;
-  font-size: 0.8125rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.miolo { padding-inline: var(--lateral); }
-.cena { position: relative; }
-.preto-t { color: var(--preto); }
-.papel-t { color: var(--papel); }
-.azul-t { color: var(--azul); }
-.claro-t { color: var(--azul-claro); }
+.miolo { max-width: 1320px; }
 
-/* ===================== topo fixo ===================== */
+/* ===================== seções e tons ===================== */
+.cena { position: relative; padding: var(--secao) var(--lateral); scroll-margin-top: var(--topo); }
+[data-tom="azul"]  { background: var(--azul);  color: var(--papel); --suave: var(--papel);       --destaque: var(--preto); }
+[data-tom="preto"] { background: var(--preto); color: var(--papel); --suave: var(--suave-preto); --destaque: var(--azul-claro); }
+[data-tom="papel"] { background: var(--papel); color: var(--preto); --suave: var(--suave-papel); --destaque: var(--azul); }
+/* com o movimento ligado, o fundo é um só (o do body) e a cor viaja entre as seções */
+.mov .cena[data-tom] { background: transparent; color: inherit; }
+.destaque { color: var(--destaque); }
+.suave { color: var(--suave); }
+
+/* ===================== pular para o conteúdo ===================== */
+.pular {
+  position: fixed; left: 12px; top: 12px; z-index: 200;
+  padding: 12px 18px; border-radius: 999px;
+  background: var(--papel); color: var(--preto); font-weight: 800; text-decoration: none;
+  transform: translateY(-160%);
+}
+.pular:focus-visible { transform: none; }
+
+/* ===================== barra do topo ===================== */
 .barra {
-  position: fixed;
-  top: 16px; left: 50%; transform: translateX(-50%);
-  z-index: 100;
-  width: min(1200px, calc(100% - var(--lateral) * 2));
+  position: fixed; inset: 0 0 auto 0; z-index: 100;
   height: var(--topo);
   display: flex; align-items: center; justify-content: space-between; gap: var(--e2);
-  padding: 0 24px;
-  border-radius: 999px;
-  background: rgba(31, 91, 242, 0.82);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: background 0.7s cubic-bezier(0.16, 1, 0.3, 1), color 0.7s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0 var(--lateral);
+  background: var(--fundo); color: var(--tinta);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 16%, transparent);
+  transition: transform 0.35s var(--saida);
 }
-.barra .marca {
-  font-family: var(--display);
-  font-size: 1.35rem;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  transition: transform 0.25s ease;
+.barra.escondida:not(:focus-within) { transform: translateY(-100%); transition-duration: 0.25s; }
+.barra .marca { font-family: var(--display); font-size: 1.35rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.barra .data { font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.16em; font-variant-numeric: tabular-nums; }
+.barra .direita { display: flex; align-items: center; gap: 10px; }
+.barra .ig-topo {
+  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  color: inherit; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 45%, transparent);
+  transition: box-shadow 0.2s ease;
 }
-.barra .marca:hover { transform: scale(1.02); }
-.barra .data {
-  font-weight: 800;
-  font-size: 0.8125rem;
-  letter-spacing: 0.18em;
-  opacity: 0.9;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.barra .ig-topo:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+.barra .botao { background: var(--tinta); color: var(--fundo); }
+@media (max-width: 760px) { .barra .data { display: none; } }
+@media (max-width: 560px) {
+  .barra { padding: 0 16px; }
+  .barra .marca { font-size: 1.1rem; }
+  .barra .direita { gap: 8px; }
+  .barra .ig-topo { width: 38px; height: 38px; }
+  .barra .botao { padding: 11px 14px; font-size: 0.6875rem; letter-spacing: 0.08em; }
+  .barra .botao .seta { display: none; }
 }
+
+/* ===================== botões ===================== */
 .botao {
   display: inline-flex; align-items: center; gap: 10px;
   font: 800 0.8125rem/1 var(--texto); letter-spacing: 0.12em; text-transform: uppercase;
-  padding: 12px 22px; border-radius: 999px; text-decoration: none; border: 0; cursor: pointer;
-  background: var(--fx-tinta); color: var(--fx-fundo);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 14px rgba(0, 0, 0, 0.15);
-  transition: background 0.5s ease, color 0.5s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 14px 22px; border-radius: 999px; text-decoration: none; border: 0; cursor: pointer;
+  background: var(--preto); color: var(--papel);
+  transition: transform 0.12s ease-out, background-color 0.2s ease, color 0.2s ease;
 }
-.botao:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 28px -4px rgba(0, 0, 0, 0.3);
-}
-.botao:active {
-  transform: translateY(0) scale(0.98);
-}
-.botao:focus-visible, .campo input:focus-visible, .campo select:focus-visible, .chip:focus-visible {
-  outline: 3px solid var(--azul-claro); outline-offset: 3px;
-}
-@media (max-width: 560px) {
-  .barra { width: calc(100% - 24px); padding: 0 16px; top: 12px; }
-  .barra .data { display: none; }
-  .barra .botao { padding: 10px 14px; font-size: 0.75rem; }
-}
-
-/* ===================== o ponto (movimento-assinatura) ===================== */
-#ponto {
-  position: fixed; left: 0; top: 0; z-index: 30;
-  width: 40px; height: 40px; border-radius: 50%;
-  background: var(--fx-tinta);
-  transform-origin: 0 0;
-  pointer-events: none;
-  transition: background 0.35s ease;
-  will-change: transform;
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.3);
-}
-#ponto.pulsa::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  border: 3px solid currentColor; color: inherit;
-  animation: pulso 1.6s ease-out infinite;
-}
-#ponto.pulsa { color: var(--papel); }
-@keyframes pulso { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
-.ancora { display: inline-block; visibility: hidden; border-radius: 50%; background: var(--cor, currentColor); }
-.fx-reduzido #ponto { display: none; }
-.fx-reduzido .ancora { visibility: visible; }
+.botao .seta { width: 14px; height: 14px; flex: none; transition: transform 0.25s var(--saida); }
+.botao:hover .seta { transform: translateX(3px); }
+.botao:active { transform: scale(0.97); }
+.botao.claro { background: var(--papel); color: var(--azul); }
+.botao.contorno { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.botao.contorno:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 
 /* ===================== 1. abertura ===================== */
 .abertura {
   min-height: 100vh; min-height: 100svh;
-  padding: calc(var(--topo) + var(--e5)) var(--lateral) var(--e4);
+  padding-top: calc(var(--topo) + var(--e5)); padding-bottom: var(--e4);
   display: grid; grid-template-rows: 1fr auto auto; gap: var(--e4);
 }
 .abertura h1 { align-self: center; --tam: min(27vw, 56vh); }
-.abertura .l1 { display: block; font-size: calc(var(--tam) * 0.5); color: var(--papel); text-shadow: 0 10px 30px rgba(0,0,0,0.15); }
-.abertura .l2 { display: block; font-size: var(--tam); color: var(--preto); margin-top: -0.02em; text-shadow: 0 10px 40px rgba(0,0,0,0.2); }
-.abertura .l2 .ancora { width: 0.15em; height: 0.15em; margin-left: 0.04em; --cor: var(--papel); }
-.abertura blockquote { margin: 0; font-size: var(--t24); max-width: 34ch; line-height: 1.4; border-left: 3px solid rgba(255,255,255,0.4); padding-left: 20px; }
-.abertura blockquote cite { display: block; font-style: normal; font-weight: 800; margin-top: var(--e1); font-size: var(--t18); opacity: 0.9; }
-.abertura .rodape-abertura { display: flex; justify-content: space-between; gap: var(--e2); }
+.abertura .l1 { display: block; font-size: calc(var(--tam) * 0.5); color: var(--papel); }
+.abertura .l2 { display: block; font-size: var(--tam); color: var(--preto); margin-top: -0.02em; white-space: nowrap; }
+.abertura .palavra { display: inline-block; }
+.abertura .letra { display: inline-block; will-change: transform; }
+.ancora { display: inline-block; width: 0.15em; height: 0.15em; margin-left: 0.04em; border-radius: 50%; background: var(--papel); }
+.abertura blockquote { font-size: var(--t24); max-width: 34ch; line-height: 1.4; }
+.abertura blockquote cite { display: block; font-style: normal; font-weight: 800; margin-top: var(--e1); font-size: var(--t18); }
+.abertura .rodape-abertura {
+  display: flex; justify-content: space-between; gap: var(--e2);
+  font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase;
+  border-top: 1.5px solid color-mix(in srgb, currentColor 40%, transparent); padding-top: var(--e2);
+}
+.js .abertura .l1, .js .abertura .palavra, .js .abertura .ancora, .js .abertura [data-abre] { opacity: 0; }
 
 /* ===================== 2. a pergunta ===================== */
-.pergunta { padding: var(--e7) var(--lateral) var(--e6); }
-.pergunta h2 { font-size: var(--t128); max-width: 15ch; min-height: 3.7em; }
-.pergunta h2 .claro-t { display: block; text-shadow: 0 0 30px rgba(127, 162, 255, 0.3); }
-.problema { margin-top: var(--e7); display: grid; gap: var(--e3); max-width: 1100px; margin-left: auto; text-align: right; }
-.problema h3 { font-size: var(--t128); }
-
-.problema .diag { font-size: var(--t40); font-weight: 700; line-height: 1.15; max-width: 22ch; margin-left: auto; color: var(--suave-preto); }
+.pergunta h2 { font-size: min(var(--t104), 11.5vw); max-width: 15ch; }
+.problema { margin-top: var(--e6); display: grid; gap: var(--e3); max-width: 1100px; }
+.problema h3 { font-size: var(--t104); }
+.problema .diag { font-size: var(--t40); font-weight: 700; line-height: 1.15; max-width: 22ch; color: var(--suave); }
 
 /* ===================== 3. o que é behold ===================== */
-.eis { padding: var(--e7) var(--lateral) var(--e6); }
 .eis h2 { font-size: clamp(4rem, 1rem + 15vw, 15rem); color: var(--preto); }
-.eis .verbos { font-family: var(--display); font-size: var(--t72); line-height: 1; margin-top: var(--e3); text-transform: uppercase; word-spacing: 0.25em; }
+.eis .verbos { font-family: var(--display); font-size: var(--t72); line-height: 1; margin-top: var(--e3); text-transform: uppercase; word-spacing: 0.2em; }
+.eis .verbos .palavra-v { display: inline-block; }
 .eis .ref { margin-top: var(--e4); font-size: var(--t24); }
 
-.missao { padding: var(--e7) var(--lateral) var(--e6); }
-.missao .bloco { display: grid; grid-template-columns: 1fr; gap: var(--e3); max-width: 1200px; }
-.missao h2 { font-size: var(--t128); }
-.missao .lead { font-size: var(--t40); font-weight: 700; line-height: 1.15; color: var(--suave-papel); max-width: 24ch; }
-.pilares { margin-top: var(--e5); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e2); }
-.pilares li {
-  background: var(--preto); color: var(--papel);
-  border-radius: 16px; padding: var(--e3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 16px 36px -10px rgba(0,0,0,0.3);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
-}
-.pilares li:hover {
-  transform: translateY(-5px) scale(1.02);
-  border-color: rgba(127, 162, 255, 0.3);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 24px 48px -12px rgba(0,0,0,0.45);
-}
-.pilares .n { font-weight: 800; font-size: var(--t15); color: var(--azul-claro); letter-spacing: 0.1em; }
-.pilares .nome { font-family: var(--display); font-size: var(--t40); line-height: 1; display: block; margin-top: var(--e1); text-transform: uppercase; }
-.visao { margin-top: var(--e7); }
-.visao h2 { font-size: min(var(--t128), 11vw); text-align: right; }
-.passos { margin-top: var(--e5); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e3); }
-.passos li {
-  border-top: 6px solid var(--azul); padding-top: var(--e2);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.passos li:hover { transform: translateY(-4px); }
-.passos li:last-child { border-color: var(--preto); }
-.passos .n { font-weight: 800; color: var(--azul); letter-spacing: 0.1em; }
+.missao h2 { font-size: var(--t104); }
+.missao .lead { margin-top: var(--e3); font-size: var(--t40); font-weight: 700; line-height: 1.15; color: var(--suave); max-width: 24ch; text-wrap: balance; }
+.atraves { margin-top: var(--e6); font-weight: 700; font-size: var(--t24); }
+.pilares { margin-top: var(--e3); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); }
+.pilares li { font-family: var(--display); text-transform: uppercase; font-size: var(--t40); line-height: 1; padding-top: var(--e2); overflow-wrap: anywhere; }
+.visao { margin-top: var(--e6); }
+.visao h2 { font-size: var(--t104); }
+.visao .lead { margin-top: var(--e2); font-size: var(--t24); font-weight: 700; color: var(--suave); }
+.passos { margin-top: var(--e5); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e3); }
+.passos li { padding-top: var(--e2); --regua-cor: var(--azul); --regua-alt: 6px; }
+.passos li:last-child { --regua-cor: var(--preto); }
+.passos .n { font-weight: 800; color: var(--azul); letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
 .passos li:last-child .n { color: var(--preto); }
 .passos .nome { font-family: var(--display); font-size: var(--t40); line-height: 1; display: block; margin-top: var(--e1); text-transform: uppercase; }
 @media (max-width: 860px) {
-  .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pilares { grid-template-columns: minmax(0, 1fr); }
-  .pilares .nome { font-size: clamp(1.25rem, 0.8rem + 2.4vw, 2.5rem); overflow-wrap: anywhere; }
+  .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--e4); }
+  .pilares { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .pilares li { padding: var(--e2) 0; }
 }
 
-/* ---------- o PICO ---------- */
-.pico .fx-palco { justify-content: flex-start; padding: calc(var(--topo) + var(--e3)) var(--lateral) var(--e4); }
-.pico .conteudo { width: 100%; }
-.pico .rotulo { color: var(--azul-claro); margin-bottom: var(--e4); }
-.pico .negs { display: grid; gap: clamp(6px, 1.2vh, 14px); }
-.pico .neg {
-  --t: clamp(0, (var(--progresso, 1) - var(--a)) / (var(--b) - var(--a)), 1);
-  position: relative; justify-self: start;
-  font-weight: 700; font-size: clamp(1.5rem, 0.9rem + 2.6vw, 3.25rem); line-height: 1.15;
-  color: var(--papel);
-  opacity: calc(1 - var(--t) * 0.6);
+/* réguas que se desenham (listas) */
+[data-regua] { position: relative; }
+[data-regua]::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0;
+  height: var(--regua-alt, 2px); background: var(--regua-cor, currentColor);
+  transform: scaleX(var(--regua, 1)); transform-origin: left center;
 }
+.mov [data-regua] { --regua: 0; }
+
+/* ---------- O PICO: a rolagem risca ---------- */
+.fixa { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; --p: 1; }
+.mov .fixa { --p: 0; }
+.pico { padding-top: calc(var(--topo) + var(--e3)); padding-bottom: var(--e4); }
+.pico-miolo { width: 100%; }
+.pico .sujeito, .pico .neg { font-weight: 700; font-size: clamp(1.5rem, 0.9rem + 2.6vw, 3.25rem); line-height: 1.15; }
+.pico .sujeito { color: var(--azul-claro); margin-bottom: clamp(6px, 1.2vh, 14px); }
+.pico .negs { display: grid; gap: clamp(6px, 1.2vh, 14px); }
+.pico .neg { --t: 1; position: relative; justify-self: start; opacity: calc(1 - var(--t) * 0.55); }
 .pico .neg::after {
   content: ""; position: absolute; left: -0.08em; right: -0.08em; top: 54%;
-  height: 0.09em; background: var(--papel);
+  height: 0.09em; background: currentColor;
   transform: scaleX(var(--t)); transform-origin: left center;
 }
-.pico .neg:nth-child(1) { --a: 0.05; --b: 0.17; }
-.pico .neg:nth-child(2) { --a: 0.19; --b: 0.31; }
-.pico .neg:nth-child(3) { --a: 0.33; --b: 0.45; }
-.pico .neg:nth-child(4) { --a: 0.47; --b: 0.59; }
+.mov .pico .neg { --t: clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1); }
+.pico .neg:nth-child(1) { --a: 0.04; --b: 0.16; }
+.pico .neg:nth-child(2) { --a: 0.18; --b: 0.30; }
+.pico .neg:nth-child(3) { --a: 0.32; --b: 0.44; }
+.pico .neg:nth-child(4) { --a: 0.46; --b: 0.58; }
 .pico .movimento {
-  --t: clamp(0, (var(--progresso, 1) - 0.62) / 0.2, 1);
-  font-size: min(11.6vw, 24vh);
-  color: var(--azul-claro);
-  margin-top: clamp(12px, 3vh, 40px);
-  opacity: var(--t);
-  transform: scale(calc(0.35 + var(--t) * 0.65));
-  transform-origin: left center;
-  white-space: nowrap;
-  text-shadow: 0 0 50px rgba(127, 162, 255, 0.4);
+  font-size: min(11.6vw, 24vh); color: var(--azul-claro); white-space: nowrap;
+  margin-top: clamp(12px, 3vh, 40px); transform-origin: left center;
 }
-.pico .fecho {
-  --t: clamp(0, (var(--progresso, 1) - 0.84) / 0.1, 1);
-  opacity: var(--t);
-  margin-top: var(--e3); font-size: var(--t24); font-weight: 700; color: var(--suave-preto);
-}
+.mov .pico .movimento { --t: clamp(0, (var(--p) - 0.6) / 0.2, 1); opacity: var(--t); transform: scale(calc(0.4 + var(--t) * 0.6)); }
+.pico .fecho { margin-top: var(--e3); font-size: var(--t24); font-weight: 700; color: var(--suave-preto); }
+.mov .pico .fecho { opacity: clamp(0, (var(--p) - 0.82) / 0.1, 1); }
 
-/* ===================== 4. o campo ===================== */
-.campo-intro { padding: var(--e7) var(--lateral) var(--e6); }
-.campo-intro h2 { font-size: var(--t128); }
-.campo-intro .cidades { margin-top: var(--e5); font-family: var(--display); font-size: var(--t72); line-height: 1.05; text-transform: uppercase; }
-
-.mapa-cena .fx-palco { padding: calc(var(--topo) + var(--e2)) var(--lateral) var(--e3); }
+/* ===================== 4. o campo (mapa) ===================== */
+.mapa-cena { padding-top: calc(var(--topo) + var(--e2)); padding-bottom: var(--e3); }
 .mapa-grade { width: 100%; display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: var(--e4); }
-.fases { display: grid; }
-.fase {
+.mapa-cena h2 { font-size: var(--t72); }
+.fases { margin-top: var(--e4); display: grid; gap: var(--e4); }
+.fase h3 { font-size: var(--t40); color: var(--preto); }
+.fase p { margin-top: var(--e1); font-size: var(--t24); font-weight: 700; max-width: 30ch; }
+.mov .fases { gap: 0; }
+.mov .fase {
   grid-area: 1 / 1;
-  --in: clamp(0, (var(--progresso, 1) - var(--a)) * 18, 1);
-  --out: clamp(0, (var(--b) - var(--progresso, 1)) * 18, 1);
+  --in: clamp(0, (var(--p) - var(--a)) * 18, 1);
+  --out: clamp(0, (var(--b) - var(--p)) * 18, 1);
   opacity: min(var(--in), var(--out));
+  transform: translateY(calc((1 - var(--in)) * 16px));
 }
 .fase:nth-child(1) { --a: -1; --b: 0.3; }
 .fase:nth-child(2) { --a: 0.32; --b: 0.6; }
 .fase:nth-child(3) { --a: 0.62; --b: 9; }
-.fase h3 { font-size: var(--t72); }
-.fase .apoio { margin-top: var(--e2); font-size: var(--t24); font-weight: 700; }
-.fase:nth-child(2) h3 { color: var(--preto); }
-.fx-reduzido .fase { grid-area: auto; opacity: 1; margin-bottom: var(--e4); }
 
-.mapa { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 680px; margin-inline: auto; filter: drop-shadow(0 20px 50px rgba(0,0,0,0.4)); }
+.mapa { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 640px; margin-inline: auto; }
 .mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.mapa text { font-family: var(--display); text-transform: uppercase; }
-
-.mapa-cena .brasil-contorno {
-  fill: #1C3F96;
-  stroke: #7FA2FF;
-  stroke-width: 2.5px;
-  filter: drop-shadow(0 16px 36px rgba(0,0,0,0.4));
-  transition: fill 0.3s ease;
-}
-
-/* Anéis da Onda de Energia que se expandem com a rolagem (Down e Up) */
-.mapa-cena .anel-energia {
-  transform-box: fill-box; transform-origin: center;
-  --t: clamp(0, (var(--progresso, 0) - var(--delay, 0)) / var(--dur, 0.6), 1);
-  transform: scale(calc(var(--t) * var(--max-s, 1.8)));
+.mapa text { font-family: var(--texto); }
+.brasil-contorno { fill: #1A47C4; stroke: var(--azul-claro); stroke-width: 2.5px; }
+.anel-energia { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.mov .anel-energia {
+  --t: clamp(0, (var(--p) - var(--atraso)) / var(--dur), 1);
+  transform: scale(calc(var(--t) * var(--max-s)));
   opacity: calc(var(--t) * (1 - var(--t) * 0.45));
 }
-.mapa-cena .anel-1 { --delay: 0.00; --dur: 0.50; --max-s: 2.2; }
-.mapa-cena .anel-2 { --delay: 0.15; --dur: 0.60; --max-s: 2.6; }
-.mapa-cena .anel-3 { --delay: 0.35; --dur: 0.65; --max-s: 3.2; }
-
-/* Pontos acendendo em sincronia com a onda no scroll */
-.mapa-cena .pt {
-  --raio-onda: calc(var(--progresso, 0) * 720);
-  --dist-pt: var(--d-px, 999);
-  --dif: calc(var(--raio-onda) - var(--dist-pt));
-  --visivel: clamp(0, (var(--dif) + 30) / 40, 1);
-  opacity: var(--visivel);
-  transform-box: fill-box; transform-origin: center;
-  transform: scale(var(--visivel));
-  fill: #EBE9E4;
-  filter: drop-shadow(0 0 8px #FFFFFF) drop-shadow(0 0 14px #7FA2FF);
-  transition: opacity 0.12s ease-out, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+.anel-1 { --atraso: 0.00; --dur: 0.50; --max-s: 2.2; }
+.anel-2 { --atraso: 0.15; --dur: 0.60; --max-s: 2.6; }
+.anel-3 { --atraso: 0.35; --dur: 0.65; --max-s: 3.2; }
+.mapa .pt { fill: var(--papel); }
+.mov .mapa .pt {
+  --v: clamp(0, (var(--p) * 720 - var(--d-px) + 30) / 40, 1);
+  opacity: var(--v);
+  transform-box: fill-box; transform-origin: center; transform: scale(var(--v));
 }
-
-.pulso-origem {
-  transform-box: fill-box; transform-origin: center;
-  animation: pulso-origem-anim 1.8s ease-out infinite;
+.pulso-origem { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .pulso-origem { animation: pulso-origem 1.8s ease-out infinite; }
 }
-@keyframes pulso-origem-anim {
-  0% { transform: scale(1); opacity: 0.9; }
-  100% { transform: scale(2.8); opacity: 0; }
-}
-
-.mapa-legenda { margin-top: var(--e1); font-size: 0.8125rem; opacity: 0.85; text-align: right; font-weight: 700; letter-spacing: 0.08em; }
-
+@keyframes pulso-origem { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.8); opacity: 0; } }
 @media (max-width: 860px) {
-  .mapa-grade { grid-template-columns: 1fr; gap: var(--e3); }
-  .mapa { max-height: 52vh; max-width: 52vh; margin-inline: auto; }
-  .mapa-cena .fx-palco { align-items: flex-start; }
+  .mapa-grade { grid-template-columns: minmax(0, 1fr); gap: var(--e2); }
+  .mov .mapa-cena .mapa { max-width: min(100%, 44svh); }
+  .mov .fases { margin-top: var(--e2); min-height: 7.5em; }
+  .mapa-cena h2 { font-size: clamp(2.25rem, 1.5rem + 4vw, 3.25rem); }
+  .fase h3 { font-size: 1.75rem; }
+  .fase p { font-size: var(--t18); }
 }
 
-.bairros { padding: var(--e6) var(--lateral) var(--e7); }
 .bairros h2 { font-size: var(--t72); color: var(--preto); max-width: 18ch; }
-.lista-bairros { margin-top: var(--e4); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 var(--e3); }
-.lista-bairros li {
-  border-top: 2px solid var(--preto); padding: 16px 0 20px; font-weight: 700; display: flex; align-items: center; gap: 10px;
-  transition: transform 0.25s ease, padding-left 0.25s ease;
-}
-.lista-bairros li:hover { transform: translateX(4px); }
-.lista-bairros li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--preto); flex: none; }
+.lista-bairros { margin-top: var(--e4); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--e3); }
+.lista-bairros li { --regua-cor: var(--preto); padding: 16px 0 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.lista-bairros li span { width: 10px; height: 10px; border-radius: 50%; background: var(--preto); flex: none; }
 .cada { margin-top: var(--e6); font-size: var(--t72); }
 .cada span { display: block; }
-@media (max-width: 860px) { .lista-bairros { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .lista-bairros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ===================== 5. o dia 31 ===================== */
-.comeco { padding: var(--e7) var(--lateral) var(--e6); }
-.comeco .quando { margin-bottom: var(--e3); color: var(--azul); }
-.comeco h2 { font-size: clamp(3.5rem, 1rem + 11vw, 11rem); }
+.comeco h2 { font-size: clamp(3.25rem, 1rem + 10vw, 10rem); }
+.comeco .quando { margin-top: var(--e4); font-weight: 800; font-size: var(--t24); }
 
-.frentes .fx-palco { flex-direction: column; align-items: stretch; justify-content: center; gap: var(--e4); padding-top: calc(var(--topo) + var(--e2)); }
-.frentes .cabeca { padding-inline: var(--lateral); display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e3); }
-.frentes .cabeca h2 { font-size: var(--t128); }
-.frentes .cabeca p { max-width: 30ch; color: var(--suave-papel); font-weight: 500; }
-.trilho { gap: var(--e3); padding-left: var(--lateral); width: 100%; align-items: stretch; }
-.trilho .fim { flex: 0 0 var(--lateral); }
+.frentes .cabeca { display: grid; grid-template-columns: 5fr 7fr; gap: var(--e3); align-items: end; }
+.frentes .cabeca h2 { font-size: var(--t104); }
+.frentes .cabeca p { max-width: 34ch; color: var(--suave); font-size: var(--t24); font-weight: 500; }
+.lista-frentes { margin-top: var(--e5); }
 .frente {
-  flex: 0 0 min(440px, 84vw);
-  background: #FFFFFF; border: 1.5px solid rgba(22, 23, 28, 0.12); border-radius: 16px;
-  padding: clamp(24px, 2.6vw, 36px);
-  display: flex; flex-direction: column; gap: var(--e2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 20px 48px -12px rgba(0, 0, 0, 0.08);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
+  --regua-cor: var(--preto); --regua-alt: 2px;
+  display: grid; grid-template-columns: 5fr 7fr; gap: var(--e2) var(--e3);
+  padding: var(--e4) 0 var(--e5);
 }
-.frente:hover {
-  transform: translateY(-6px) scale(1.015);
-  border-color: var(--azul);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 28px 60px -15px rgba(31, 91, 242, 0.18);
-}
-.frente .rotulo { color: var(--azul); letter-spacing: 0.14em; }
-.frente h3 { font-size: clamp(1.75rem, 1rem + 3.4vw, 3.25rem); }
-.frente .desc { font-size: var(--t18); color: var(--suave-papel); line-height: 1.45; }
+.frente h3 { font-size: var(--t72); }
+.frente .corpo { display: grid; gap: var(--e2); align-content: start; max-width: 60ch; }
+.frente .desc { font-size: var(--t24); line-height: 1.35; font-weight: 500; }
 .frente .desc.forte { color: var(--azul); font-weight: 700; }
-.frente ul li, .frente ol li { border-bottom: 1.5px solid rgba(22, 23, 28, 0.08); padding: 9px 0; font-weight: 700; display: flex; gap: 12px; align-items: baseline; }
-.frente ul li::before { content: "✓"; color: var(--azul); font-weight: 800; }
-.frente ol .n { font-family: var(--display); color: var(--azul); font-size: 1.5rem; line-height: 1; }
-.frente .hora { font-family: var(--display); font-size: 4.5rem; line-height: 0.9; color: var(--azul); }
-@media (max-height: 760px) and (min-width: 861px) {
-  .frente ul li, .frente ol li { padding: 6px 0; font-size: var(--t15); }
-}
-@media (max-width: 560px) {
-  .frente { gap: 12px; }
-  .frente ul li, .frente ol li { padding: 6px 0; font-size: var(--t15); }
-  .frente .desc { font-size: var(--t15); }
-  .frentes .cabeca p { display: none; }
+.frente .sub { font-weight: 800; font-size: var(--t15); color: var(--suave); }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 8px; }
+.etiquetas li { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 28%, transparent); font-weight: 700; font-size: var(--t15); }
+.etapas { display: grid; gap: 0; counter-reset: etapa; }
+.etapas li { display: grid; grid-template-columns: 2.5em 1fr; align-items: baseline; padding: 10px 0; border-top: 1.5px solid color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; }
+.etapas .n { font-family: var(--display); color: var(--azul); font-size: 1.375rem; line-height: 1; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .frentes .cabeca, .frente { grid-template-columns: minmax(0, 1fr); }
+  .frente { padding: var(--e3) 0 var(--e4); }
+  .frente h3 { font-size: clamp(2.25rem, 1.4rem + 4vw, 3.25rem); }
+  .frente .desc { font-size: var(--t18); }
 }
 
-.treino { padding: var(--e6) var(--lateral) 0; }
+.treino { padding-top: 0; }
 .treino .cartao {
   background: var(--preto); color: var(--papel); border-radius: 20px;
   padding: clamp(28px, 5vw, 68px); display: grid; gap: var(--e3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.15), 0 32px 80px -20px rgba(0,0,0,0.5);
 }
-.treino .rotulo { color: var(--azul-claro); letter-spacing: 0.14em; }
-.treino h2 { font-size: var(--t128); color: var(--azul-claro); text-shadow: 0 0 30px rgba(127, 162, 255, 0.25); }
+.treino h2 { font-size: var(--t104); color: var(--azul-claro); }
 .treino .txt { font-size: var(--t24); font-weight: 700; max-width: 40ch; line-height: 1.4; }
-.aviso {
-  border: 1.5px solid var(--azul-claro); border-radius: 12px; padding: var(--e2) var(--e3);
-  font-weight: 700; font-size: var(--t24); display: flex; gap: var(--e2); align-items: center;
-  background: rgba(127, 162, 255, 0.06); backdrop-filter: blur(10px);
-}
-.aviso svg { flex: none; }
-.detalhes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e3); border-top: 1px solid #3A3C44; padding-top: var(--e3); }
-.detalhes dt { font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--suave-preto); }
+.detalhes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); border-top: 1px solid #3A3C44; padding-top: var(--e3); }
+.detalhes dt { font-weight: 800; font-size: var(--t15); color: var(--suave-preto); }
 .detalhes dd { margin-top: 4px; font-weight: 700; font-size: var(--t24); }
 .detalhes dd.vazio { color: var(--suave-preto); font-weight: 500; }
-@media (max-width: 700px) { .detalhes { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .detalhes { grid-template-columns: minmax(0, 1fr); } }
 
-.dia { padding: var(--e7) var(--lateral) var(--e7); }
-.dia .rotulo { color: var(--azul); }
-.dia h2 { font-size: var(--t128); margin-top: var(--e1); }
-.agenda { margin-top: var(--e4); border-top: 1.5px solid var(--preto); }
+.dia h2 { font-size: var(--t104); }
+.agenda { margin-top: var(--e4); }
 .agenda li {
+  --regua-cor: var(--preto); --regua-alt: 1.5px;
   display: grid; grid-template-columns: minmax(150px, 2fr) 5fr; gap: var(--e3); align-items: baseline;
-  padding: var(--e2) 0; border-bottom: 1.5px solid var(--preto);
-  transition: transform 0.25s ease, padding-left 0.25s ease;
+  padding: var(--e2) 0;
 }
-.agenda li:hover { transform: translateX(6px); }
 .agenda .h { font-family: var(--display); font-size: var(--t40); color: var(--azul); line-height: 1; font-variant-numeric: tabular-nums; }
 .agenda .o { font-weight: 700; font-size: var(--t24); }
-.agenda li.final { background: var(--preto); color: var(--papel); padding: var(--e2) var(--e3); border-radius: 12px; border: 0; margin-top: var(--e2); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.3); }
-.agenda li.final:hover { transform: translateY(-2px); }
+.agenda li.final { background: var(--preto); color: var(--papel); padding: var(--e2) var(--e3); border-radius: 12px; margin-top: var(--e2); }
+.agenda li.final::before { display: none; }
 .agenda li.final .h { color: var(--azul-claro); }
-@media (max-width: 560px) { .agenda li { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 560px) { .agenda li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
 /* ===================== 6. o chamado ===================== */
-.chamado { padding: var(--e7) var(--lateral) var(--e6); }
-.chamado h2 { font-size: var(--t128); max-width: 14ch; }
+.chamado h2 { font-size: var(--t104); max-width: 14ch; }
 .imagine { margin-top: var(--e5); }
-.imagine .rotulo { color: var(--azul-claro); }
-.imagine ul { margin-top: var(--e3); display: grid; gap: var(--e2); }
-.imagine li { border-left: 4px solid var(--azul); padding-left: var(--e3); font-size: var(--t40); font-weight: 700; line-height: 1.15; }
+.imagine .lead { font-size: var(--t40); font-weight: 700; color: var(--azul-claro); }
+.imagine ul { margin-top: var(--e2); }
+.imagine li { --regua-cor: color-mix(in srgb, var(--papel) 22%, transparent); --regua-alt: 1px; padding: var(--e2) 0; font-size: var(--t40); font-weight: 700; line-height: 1.15; }
 
-.sonho { margin-top: var(--e7); max-width: 1200px; }
-.sonho .rotulo { color: var(--azul-claro); }
-.sonho s { display: inline-block; margin-top: var(--e3); font-size: var(--t40); font-weight: 700; color: var(--suave-preto); text-decoration-thickness: 0.08em; }
-.sonho h3 { font-size: var(--t128); margin-top: var(--e2); }
-.sonho .conhecido { font-family: var(--display); font-size: var(--t72); color: var(--azul-claro); text-transform: uppercase; line-height: 1; margin-top: var(--e3); text-shadow: 0 0 35px rgba(127, 162, 255, 0.3); }
+.sonho { margin-top: var(--e6); max-width: 1200px; }
+.sonho .lead { font-size: var(--t40); font-weight: 700; color: var(--suave-preto); line-height: 1.2; }
+.risco { position: relative; display: inline; }
+[data-risco] { --risco: 1; background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 56%; background-size: calc(var(--risco) * 100%) 0.08em; }
+.mov [data-risco] { --risco: 0; }
+.sonho h3 { font-size: var(--t104); margin-top: var(--e3); }
+.sonho .conhecido { font-family: var(--display); font-size: var(--t72); color: var(--azul-claro); text-transform: uppercase; line-height: 1; margin-top: var(--e3); }
 
-.um { margin-top: var(--e7); text-align: right; }
-.um .rotulo { color: var(--azul-claro); }
-.um h3 { margin-top: var(--e3); font-size: var(--t128); }
+.um { margin-top: var(--e6); }
+.um h3 { font-size: var(--t104); }
 .um h3 span { display: block; }
 .um h3 span:first-child { color: var(--azul-claro); }
+.um .lead { margin-top: var(--e3); font-size: var(--t24); font-weight: 700; color: var(--suave-preto); }
 
-.ide { padding: var(--e7) var(--lateral); min-height: 100vh; min-height: 100svh; display: grid; align-content: center; }
-.ide .rotulo { color: var(--azul-claro); }
-.ide blockquote { margin: var(--e3) 0 0; }
-.ide blockquote p { font-size: clamp(3rem, 0.8rem + 8vw, 9.5rem); }
+.ide { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; }
+.ide blockquote p { font-size: clamp(2.75rem, 0.8rem + 7.4vw, 8.5rem); }
 .ide cite { display: block; margin-top: var(--e3); font-style: normal; font-weight: 800; letter-spacing: 0.14em; color: var(--azul-claro); }
 
-/* ===================== 7. inscrição ===================== */
-.participar { padding: var(--e7) var(--lateral) var(--e6); }
-.participar .rotulo { color: var(--azul); }
-.participar h2 { font-size: var(--t128); margin-top: var(--e1); }
-.chips { margin-top: var(--e4); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e2); }
+/* ===================== 7. participar e inscrição ===================== */
+.participar { padding-bottom: var(--e5); }
+.participar h2 { font-size: var(--t104); }
+.participar .lead { margin-top: var(--e3); font-size: var(--t24); font-weight: 500; max-width: 40ch; color: var(--suave); }
+.chips { margin-top: var(--e4); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e2); }
 .chip {
-  text-align: left; cursor: pointer; font: inherit; color: var(--preto);
-  background: rgba(22, 23, 28, 0.03); border: 2px solid var(--preto); border-radius: 14px;
-  padding: var(--e2) var(--e3) var(--e3); min-height: 120px;
-  display: flex; flex-direction: column; gap: var(--e1);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, color 0.25s ease, box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative; text-align: left; cursor: pointer; font: inherit; color: var(--preto);
+  background: transparent; border: 2px solid var(--preto); border-radius: 14px;
+  padding: var(--e3) var(--e2); min-height: 112px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--e2);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease-out;
 }
-.chip .n { font-weight: 800; color: var(--azul); font-size: var(--t15); letter-spacing: 0.1em; }
-.chip .nome { font-family: var(--display); font-size: clamp(1.35rem, 0.9rem + 2vw, 2.5rem); overflow-wrap: anywhere; line-height: 0.95; text-transform: uppercase; }
-.chip:hover, .chip[aria-pressed="true"] {
+.chip .nome { font-family: var(--display); font-size: clamp(1.25rem, 0.8rem + 1.4vw, 2rem); line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.chip .marcador { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; display: grid; place-items: center; }
+.chip .marcador svg { opacity: 0; transform: scale(0.6); transition: opacity 0.15s ease, transform 0.25s var(--saida); }
+.chip:hover { background: color-mix(in srgb, var(--preto) 8%, transparent); }
+.chip:active { transform: scale(0.98); }
+.chip[aria-pressed="true"] { background: var(--preto); color: var(--papel); }
+.chip[aria-pressed="true"] .marcador { background: var(--azul); box-shadow: none; }
+.chip[aria-pressed="true"] .marcador svg { opacity: 1; transform: none; }
+.participar .ir { margin-top: var(--e4); }
+@media (max-width: 960px) { .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chip { min-height: 96px; padding: var(--e2); } }
+
+.inscricao-secao { padding: var(--e5) clamp(8px, 1.2vw, 24px) var(--secao); }
+.quadro-form {
   background: var(--preto); color: var(--papel);
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px -10px rgba(0,0,0,0.35);
-}
-.chip:hover .n, .chip[aria-pressed="true"] .n { color: var(--azul-claro); }
-.chip.cta { background: var(--azul); border-color: var(--azul); color: var(--papel); text-decoration: none; box-shadow: 0 12px 32px -8px rgba(31, 91, 242, 0.4); }
-.chip.cta:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 20px 44px -10px rgba(31, 91, 242, 0.55); }
-.chip.cta .n { color: var(--papel); opacity: 0.9; }
-@media (max-width: 860px) { .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chip { min-height: 96px; padding: var(--e2); } }
-@media (max-width: 480px) { .chip .nome { font-size: 1.25rem; overflow-wrap: normal; } }
-
-/* ===================== Quadro de Inscrição Dark ===================== */
-.inscricao-secao {
-  padding: var(--e5) clamp(8px, 1.2vw, 24px) var(--e6);
-  background: var(--papel);
-}
-
-.quadro-form-dark {
-  background: linear-gradient(150deg, #1A1B22 0%, #111216 100%);
-  color: #EBE9E4;
   border-radius: 20px;
   padding: clamp(28px, 4vw, 56px);
-  width: 100%;
-  max-width: 100%;
-  margin-inline: auto;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 40px 100px -20px rgba(22, 23, 28, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  max-width: 1120px; margin-inline: auto;
 }
-
-.quadro-form-dark .cabecalho-form {
-  margin-bottom: 24px;
+.quadro-form h2 { font-family: var(--display); font-size: clamp(2rem, 1rem + 3.4vw, 3.5rem); line-height: 1.02; text-transform: uppercase; text-wrap: balance; }
+.quadro-form .sub { font-size: var(--t18); color: var(--suave-preto); margin-top: var(--e2); max-width: 60ch; }
+.form-grade { margin-top: var(--e4); display: grid; gap: 18px; }
+.form-linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+.form-grade fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 18px; }
+.form-grade legend { font-weight: 800; font-size: var(--t24); padding: var(--e3) 0 0; border-top: 1px solid rgba(255, 255, 255, 0.12); width: 100%; margin-bottom: 4px; }
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.campo label { font-weight: 700; font-size: var(--t15); color: #C9CBD1; }
+.campo input, .campo select {
+  font: 500 1rem/1.3 var(--texto);
+  color: var(--papel); background: #202129;
+  border: 1.5px solid #3A3C46; border-radius: 10px;
+  padding: 13px 16px; width: 100%;
+  caret-color: var(--azul-claro);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
-.quadro-form-dark .rotulo-tag {
-  font-weight: 800;
-  font-size: 0.8125rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--azul-claro);
-}
-.quadro-form-dark h2 {
-  font-family: var(--display);
-  font-size: clamp(1.85rem, 1rem + 3.2vw, 3.25rem);
-  line-height: 0.95;
-  text-transform: uppercase;
-  margin-top: 6px;
-  color: #EBE9E4;
-  text-shadow: 0 4px 20px rgba(0,0,0,0.3);
-}
-.quadro-form-dark .sub {
-  font-size: var(--t18);
-  color: var(--suave-preto);
-  margin-top: 8px;
-  max-width: 60ch;
-  line-height: 1.45;
-}
-
-.form-grid-dark {
-  display: grid;
-  gap: 18px;
-  width: 100%;
-}
-
-.form-linha {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 28px;
-}
-.form-linha.unica {
-  grid-template-columns: 1fr;
-}
-
-.divisao-secao {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 18px;
-  margin-top: 10px;
-}
-.subtitulo-form {
-  font-weight: 800;
-  font-size: 0.8125rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--azul-claro);
-  margin-bottom: 12px;
-}
-
-.campo-dark {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  position: relative;
-}
-.campo-dark label {
-  font-weight: 800;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--suave-preto);
-}
-.campo-dark input,
-.campo-dark select {
-  font-family: var(--texto);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #EBE9E4;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  padding: 12px 16px;
-  width: 100%;
-  outline: none;
-  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.campo-dark input::placeholder {
-  color: #6C707C;
-}
-.campo-dark select {
-  cursor: pointer;
+.campo input::placeholder { color: #80838E; }
+.campo select {
+  cursor: pointer; -webkit-appearance: none; appearance: none; padding-right: 40px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237FA2FF' stroke-width='2' fill='none'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 36px;
-  -webkit-appearance: none;
-  appearance: none;
+  background-repeat: no-repeat; background-position: right 16px center;
 }
-.campo-dark select option {
-  background: #16171C;
-  color: #EBE9E4;
+.campo select option { background: var(--preto); color: var(--papel); }
+.campo input:hover, .campo select:hover { border-color: #5A5D69; }
+.campo input:focus, .campo select:focus { outline: none; border-color: var(--azul-claro); background-color: #24252E; box-shadow: 0 0 0 4px rgba(127, 162, 255, 0.22); }
+.campo [aria-invalid="true"] { border-color: var(--erro); }
+.campo [aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(255, 107, 97, 0.22); }
+.erro { color: var(--erro); font-size: 0.875rem; font-weight: 700; min-height: 1.25em; }
+.erro:empty { min-height: 0; }
+.cep-status { font-size: 0.875rem; font-weight: 700; color: var(--azul-claro); }
+.cep-status.erro-cep { color: var(--erro); }
+.lgpd { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; margin-top: var(--e1); font-size: 0.9375rem; color: #C9CBD1; cursor: pointer; }
+.lgpd input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--azul); cursor: pointer; }
+.botao-enviar {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; justify-self: start;
+  font-family: var(--display); font-size: 1.25rem; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 18px 40px; margin-top: var(--e2); border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--azul); color: var(--papel);
+  transition: background-color 0.2s ease, transform 0.12s ease-out;
 }
-.campo-dark input:hover,
-.campo-dark select:hover {
-  border-color: rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.06);
+.botao-enviar:hover { background: #3D72F5; }
+.botao-enviar:active { transform: scale(0.97); }
+.botao-enviar .seta { width: 18px; height: 18px; transition: transform 0.25s var(--saida); }
+.botao-enviar:hover .seta { transform: translateX(3px); }
+.botao-enviar .giro { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(235, 233, 228, 0.35); border-top-color: var(--papel); }
+.botao-enviar[aria-busy="true"] { cursor: progress; background: #3D72F5; }
+.botao-enviar[aria-busy="true"] .giro { display: block; animation: girar 0.8s linear infinite; }
+.botao-enviar[aria-busy="true"] .seta { display: none; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .botao-enviar[aria-busy="true"] .giro { animation-duration: 2.4s; } }
+.estado:not(:empty) {
+  margin-top: var(--e1); padding: var(--e2) var(--e3); border-radius: 12px;
+  background: rgba(127, 162, 255, 0.12); box-shadow: inset 0 0 0 1.5px rgba(127, 162, 255, 0.5);
+  font-weight: 700; line-height: 1.45;
+  animation: aparecer 0.4s var(--saida);
 }
-.campo-dark input:focus,
-.campo-dark select:focus {
-  border-color: var(--azul-claro);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 4px rgba(127, 162, 255, 0.2), inset 0 1px 2px rgba(0,0,0,0.2);
-}
-.campo-dark input[aria-invalid="true"],
-.campo-dark select[aria-invalid="true"] {
-  border-color: #FF5A50;
-  box-shadow: 0 0 0 4px rgba(255, 90, 80, 0.2);
-}
-.campo-dark .erro {
-  color: #FF5A50;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  min-height: 18px;
-  margin-top: 2px;
-}
-.cep-status-msg {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--azul-claro);
-  margin-top: 4px;
-}
-.cep-status-msg.erro-cep {
-  color: #FF5A50;
-}
-
-.lgpd-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: var(--e2);
-  font-size: 0.875rem;
-  color: var(--suave-preto);
-  cursor: pointer;
-}
-.lgpd-box input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--azul);
-  margin-top: 2px;
-  cursor: pointer;
-  border-radius: 4px;
-}
-
-.botao-submit-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--display);
-  font-size: 1.25rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 18px 44px;
-  border-radius: 999px;
-  background: var(--azul);
-  color: #EBE9E4;
-  border: none;
-  cursor: pointer;
-  justify-self: start;
-  margin-top: var(--e3);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 16px 36px -8px rgba(31, 91, 242, 0.5);
-  transition: background 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.botao-submit-dark:hover {
-  background: #3D72F5;
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 24px 48px -10px rgba(31, 91, 242, 0.65);
-}
-.botao-submit-dark:active {
-  transform: translateY(0) scale(0.98);
-}
-.botao-submit-dark[disabled] {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-@media (max-width: 768px) {
-  .form-linha {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-}
+.estado.erro:not(:empty) { background: rgba(255, 107, 97, 0.1); box-shadow: inset 0 0 0 1.5px rgba(255, 107, 97, 0.55); color: var(--papel); }
+.estado .ig-link { color: var(--azul-claro); font-weight: 800; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { @keyframes aparecer { from { opacity: 0; } } }
+@media (max-width: 768px) { .form-linha { grid-template-columns: minmax(0, 1fr); gap: 18px; } .botao-enviar { justify-self: stretch; } }
 
 /* ===================== instagram ===================== */
-.barra .direita { display: flex; align-items: center; gap: 10px; }
-.barra .ig-topo {
-  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-  color: inherit; text-decoration: none;
-  box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.92;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.barra .ig-topo:hover { transform: scale(1.06); opacity: 1; }
-.barra .ig-topo:focus-visible, .ig-faixa a:focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 3px; }
-.barra .marca { white-space: nowrap; }
-@media (max-width: 560px) {
-  .barra .marca { font-size: 1.1rem; }
-  .barra .direita { gap: 8px; }
-  .barra .ig-topo { width: 36px; height: 36px; }
-  .barra .direita .botao { white-space: nowrap; padding: 10px 12px; font-size: 0.6875rem; letter-spacing: 0.08em; }
-}
-
-.ig-faixa { padding: var(--e7) var(--lateral); display: grid; gap: var(--e3); }
-.ig-faixa .rotulo { color: var(--azul-claro); }
+.ig-faixa { display: grid; gap: var(--e3); }
 .ig-faixa a.arroba {
   display: inline-flex; align-items: center; gap: 0.12em; justify-self: start;
-  font-family: var(--display); text-transform: lowercase; line-height: 0.95;
-  font-size: clamp(3rem, 0.6rem + 11vw, 11rem);
-  color: var(--papel); text-decoration: none;
-  transition: color 0.25s ease;
+  font-family: var(--display); line-height: 0.95;
+  font-size: clamp(2.75rem, 0.6rem + 10.5vw, 10.5rem);
+  text-decoration: none; transition: color 0.2s ease;
 }
 .ig-faixa a.arroba:hover { color: var(--azul-claro); }
-.ig-faixa a.arroba .seta { font-size: 0.5em; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.ig-faixa a.arroba:hover .seta { transform: translate(0.08em, -0.08em); }
-.ig-faixa .txt { font-size: var(--t24); font-weight: 700; max-width: 34ch; color: var(--suave-preto); }
+.ig-faixa a.arroba .seta { width: 0.45em; height: 0.45em; flex: none; transition: transform 0.3s var(--saida); }
+.ig-faixa a.arroba:hover .seta { transform: translate(0.06em, -0.06em); }
+.ig-faixa .txt { font-size: var(--t24); font-weight: 700; max-width: 36ch; color: var(--suave-preto); }
 .ig-faixa .botao { justify-self: start; background: var(--papel); color: var(--preto); }
-.estado .ig-link { color: inherit; font-weight: 800; }
 
 /* ===================== fechamento ===================== */
-.fecho-final { padding: var(--e7) var(--lateral) var(--e4); min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; gap: var(--e6); }
-.fecho-final .marca-final { font-size: clamp(4rem, 1rem + 14vw, 14rem); color: var(--papel); text-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+.fecho-final { padding-bottom: var(--e4); min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; gap: var(--e6); }
+.fecho-final .marca-final { font-size: clamp(4rem, 1rem + 13vw, 13rem); color: var(--papel); }
 .fecho-final .frase { margin-top: var(--e4); font-size: var(--t72); }
 .fecho-final .frase span { display: block; }
-.fecho-final .frase .preto-t { color: var(--preto); }
 .fecho-final .acoes { margin-top: var(--e5); display: flex; flex-wrap: wrap; gap: var(--e2); }
-.fecho-final .botao.claro { background: var(--papel); color: var(--azul); }
-.fecho-final .botao.contorno { background: transparent; color: var(--papel); box-shadow: inset 0 0 0 2px var(--papel); }
-.fecho-final footer { display: flex; justify-content: space-between; gap: var(--e2); flex-wrap: wrap; border-top: 1.5px solid rgba(235, 233, 228, 0.4); padding-top: var(--e3); font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.fecho-final footer {
+  display: flex; justify-content: space-between; gap: var(--e2); flex-wrap: wrap;
+  border-top: 1.5px solid rgba(235, 233, 228, 0.4); padding-top: var(--e3);
+  font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.fecho-final footer a { text-decoration: none; }
+.fecho-final footer a:hover { text-decoration: underline; }
 
-/* Celular: "VERDADEIRAMENTE" não cabia na largura da tela no tamanho padrão dos títulos. */
-.cena.pergunta h2.display { font-size: min(var(--t128), 11.5vw); }
-/* Textos que entram deslizando de lado ficam fora da tela antes de aparecer;
-   o recorte evita que eles alarguem a página (rolagem lateral no celular). */
-.cena { overflow-x: clip; }
+/* ===================== estados iniciais do movimento ===================== */
+/* Só existem com JS rodando (classe .js). Sem JS, ou se o GSAP não carregar, tudo fica visível. */
+.js [data-r="sobe"], .js [data-r="linhas"], .js [data-r="palavras"], .js [data-r="lista"] > * { opacity: 0; }
+.mov [data-r="sobe"] { transform: translateY(24px); }
+.mov [data-r="lista"] > * { transform: translateY(16px); }
+/* a máscara de cada linha deixa folga para acentos (Ê, É) e cedilha (Ç) do Anton */
+.linha-mask { padding-block: 0.22em 0.14em; margin-block: -0.22em -0.14em; }
 </style>
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="barra">
   <a class="marca" href="#topo">Behold Movement</a>
   <span class="data">31 · 10 · 2026</span>
   <div class="direita">
-    <a class="ig-topo js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" aria-label="Instagram do Behold Movement (@beholdmvmt)"><svg class="ig-icone" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a>
-    <a class="botao" href="#inscricao">Quero participar</a>
+    <a class="ig-topo js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" aria-label="Instagram do Behold Movement (@beholdmvmt)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a>
+    <a class="botao" href="#inscricao">Quero participar<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </div>
 </header>
 
-<div id="ponto" aria-hidden="true"></div>
-
-<main id="topo">
+<main id="conteudo">
 
   <!-- ============ 1. ABERTURA ============ -->
-  <section class="cena abertura" data-fx-fundo="#1F5BF2" data-fx-tinta="#EBE9E4">
+  <section class="cena abertura" id="topo" data-tom="azul">
     <h1 class="display" aria-label="Behold Movement">
-      <span class="l1" data-fx="subir" data-fx-duracao="1100">Movement</span>
-      <span class="l2" data-fx="subir" data-fx-atraso="220" data-fx-duracao="1200">Behold<span class="ancora" data-ancora aria-hidden="true"></span></span>
+      <span class="l1" aria-hidden="true">Movement</span>
+      <span class="l2" aria-hidden="true"><span class="palavra">Behold</span><span class="ancora"></span></span>
     </h1>
-    <blockquote data-fx="surgir" data-fx-atraso="700">
+    <blockquote data-abre>
       “Eis o Cordeiro de Deus, que tira o pecado do mundo.”
       <cite>João 1:29</cite>
     </blockquote>
-    <div class="rodape-abertura rotulo" data-fx="surgir" data-fx-atraso="900">
+    <div class="rodape-abertura" data-abre>
       <span>2026</span><span>Contemple Cristo</span>
     </div>
   </section>
 
   <!-- ============ 2. A PERGUNTA ============ -->
-  <section class="cena pergunta" data-fx-fundo="#16171C" data-fx-tinta="#EBE9E4">
-    <p class="rotulo claro-t" data-fx="surgir">Uma pergunta</p>
-    <h2 class="display" style="margin-top: var(--e4)">
-      <span data-fx="digitar" data-fx-duracao="2600">Quantas pessoas vivem ao nosso redor sem conhecer</span>
-      <span class="claro-t" data-fx="surgir" data-fx-atraso="2700" data-fx-duracao="1400">verdadeiramente Jesus?</span>
-    </h2>
-
+  <section class="cena pergunta" data-tom="preto">
+    <h2 class="display" data-r="linhas">Quantas pessoas vivem ao nosso redor sem conhecer <span class="destaque">verdadeiramente Jesus?</span></h2>
     <div class="problema">
-      <p class="rotulo claro-t" data-fx="surgir">O problema</p>
-      <h3 class="display" data-fx="subir">Não é a falta de pessoas.</h3>
-      <p class="diag" data-fx="subir" data-fx-atraso="250">O problema é que muitos ainda não <span class="claro-t">contemplaram Cristo.</span></p>
+      <h3 class="display" data-r="linhas">Não é a falta de pessoas.</h3>
+      <p class="diag" data-r="sobe">O problema é que muitos ainda não <span class="destaque">contemplaram Cristo.</span></p>
     </div>
   </section>
 
   <!-- ============ 3. O QUE É BEHOLD ============ -->
-  <section class="cena eis" data-fx-fundo="#1F5BF2" data-fx-tinta="#EBE9E4">
-    <p class="rotulo" data-fx="surgir">O que significa Behold?</p>
-    <h2 class="display" data-fx="subir" style="margin-top: var(--e3)">Behold = Eis</h2>
-    <p class="verbos" data-fx="palavras" data-fx-duracao="1400">Olhe. Contemple. Reconheça. Veja.</p>
-    <p class="ref" data-fx="surgir" data-fx-atraso="600">“Eis o Cordeiro de Deus.” João 1:29</p>
+  <section class="cena eis" data-tom="azul" aria-label="O que significa Behold">
+    <h2 class="display" data-r="linhas">Behold = Eis</h2>
+    <p class="verbos" data-r="palavras">Olhe. Contemple. Reconheça. Veja.</p>
+    <p class="ref" data-r="sobe">“Eis o Cordeiro de Deus.” João 1:29</p>
   </section>
 
-  <section class="cena missao" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <div class="bloco">
-      <p class="rotulo azul-t" data-fx="surgir">Nossa missão</p>
-      <h2 class="display" data-fx="subir">Revelar Cristo<br>às pessoas.</h2>
-      <p class="lead" data-fx="subir" data-fx-atraso="200">Levar Jesus além das quatro paredes da igreja.</p>
+  <section class="cena missao" data-tom="papel">
+    <div class="miolo">
+      <h2 class="display" data-r="linhas">Revelar Cristo <span class="destaque">às pessoas.</span></h2>
+      <p class="lead" data-r="sobe">Essa é a nossa missão: levar Jesus além das quatro paredes da igreja.</p>
     </div>
-    <p class="rotulo azul-t" style="margin-top: var(--e5)" data-fx="surgir">Através de</p>
-    <ul class="pilares" style="margin-top: var(--e2)">
-      <li data-fx="subir"><span class="n">01</span><span class="nome">Adoração</span></li>
-      <li data-fx="subir" data-fx-atraso="120"><span class="n">02</span><span class="nome">Palavra</span></li>
-      <li data-fx="subir" data-fx-atraso="240"><span class="n">03</span><span class="nome">Relacionamento</span></li>
+    <p class="atraves" data-r="sobe">Através de</p>
+    <ul class="pilares" data-r="lista">
+      <li data-regua>Adoração</li>
+      <li data-regua>Palavra</li>
+      <li data-regua>Relacionamento</li>
     </ul>
 
     <div class="visao">
-      <p class="rotulo azul-t" style="text-align:right" data-fx="surgir">Nossa visão</p>
-      <h2 class="display" data-fx="direita" style="margin-top: var(--e2)">Do olhar<br>à transformação.</h2>
-      <ol class="passos">
-        <li data-fx="esquerda"><span class="n">01</span><span class="nome">Contemplar<br>Cristo</span></li>
-        <li data-fx="esquerda" data-fx-atraso="140"><span class="n">02</span><span class="nome">Apresentar<br>Cristo</span></li>
-        <li data-fx="esquerda" data-fx-atraso="280"><span class="n">03</span><span class="nome">Alcançar<br>pessoas</span></li>
-        <li data-fx="esquerda" data-fx-atraso="420"><span class="n">04</span><span class="nome">Transformar<br>comunidades</span></li>
+      <h2 class="display" data-r="linhas">Do olhar à transformação.</h2>
+      <p class="lead" data-r="sobe">Nossa visão, em quatro passos.</p>
+      <ol class="passos" data-r="lista">
+        <li data-regua><span class="n">01</span><span class="nome">Contemplar<br>Cristo</span></li>
+        <li data-regua><span class="n">02</span><span class="nome">Apresentar<br>Cristo</span></li>
+        <li data-regua><span class="n">03</span><span class="nome">Alcançar<br>pessoas</span></li>
+        <li data-regua><span class="n">04</span><span class="nome">Transformar<br>comunidades</span></li>
       </ol>
     </div>
   </section>
 
   <!-- ---------- O PICO: a rolagem risca ---------- -->
-  <section class="cena pico" data-fx-fixa data-fx-altura="5" data-fx-fundo="#16171C" data-fx-tinta="#EBE9E4" aria-label="O Behold não é um evento, é um movimento">
-    <div class="fx-palco">
-      <div class="conteudo">
-        <p class="rotulo">O Behold</p>
-        <ul class="negs">
-          <li class="neg">Não é um evento.</li>
-          <li class="neg">Não é uma programação.</li>
-          <li class="neg">Não é uma campanha.</li>
-          <li class="neg">Não é um culto especial.</li>
-        </ul>
-        <p class="display movimento">É um movimento.</p>
-        <p class="fecho">E um movimento precisa de gente.</p>
-      </div>
+  <section class="cena pico fixa" data-tom="preto" data-cena="pico" aria-label="O Behold não é um evento, é um movimento">
+    <div class="pico-miolo">
+      <p class="sujeito">O Behold</p>
+      <ul class="negs">
+        <li class="neg">Não é um evento.</li>
+        <li class="neg">Não é uma programação.</li>
+        <li class="neg">Não é uma campanha.</li>
+        <li class="neg">Não é um culto especial.</li>
+      </ul>
+      <p class="display movimento">É um movimento.</p>
+      <p class="fecho">E um movimento precisa de gente.</p>
     </div>
   </section>
 
   <!-- ============ 4. O CAMPO ============ -->
-  <section class="cena campo-intro" data-fx-fundo="#1F5BF2" data-fx-tinta="#EBE9E4">
-    <p class="rotulo" data-fx="surgir">Nosso campo missionário</p>
-    <h2 class="display" data-fx="subir" style="margin-top: var(--e3)">Um movimento<br>nacional.</h2>
-    <ul class="cidades">
-      <li class="preto-t" data-fx="esquerda">Começando em Taboão da Serra</li>
-      <li data-fx="esquerda" data-fx-atraso="150">Expandindo pelos Estados</li>
-      <li data-fx="esquerda" data-fx-atraso="300">Alcançando todo o Brasil</li>
-    </ul>
-  </section>
-
-  <section class="cena mapa-cena" data-fx-fixa data-fx-altura="5" data-fx-fundo="#1F5BF2" data-fx-tinta="#EBE9E4">
-    <div class="fx-palco">
-      <div class="mapa-grade">
-        <div>
-          <p class="rotulo" style="margin-bottom: var(--e3)">Taboão da Serra → Brasil</p>
-          <div class="fases">
-            <div class="fase">
-              <h3 class="display">Tudo começa em Taboão.</h3>
-              <p class="apoio">Igreja Asafe · O ponto de partida.</p>
-            </div>
-            <div class="fase">
-              <h3 class="display">Uma onda que se espalha.</h3>
-              <p class="apoio">De Taboão da Serra para o Estado e regiões vizinhas.</p>
-            </div>
-            <div class="fase">
-              <h3 class="display">Um movimento nacional.</h3>
-              <p class="apoio">Alcançando vidas por todo o Brasil. Cada ponto representa pessoas.</p>
-            </div>
+  <section class="cena mapa-cena fixa" data-tom="azul" data-cena="mapa" aria-labelledby="t-campo">
+    <div class="mapa-grade">
+      <div>
+        <h2 class="display" id="t-campo">Um movimento nacional.</h2>
+        <div class="fases">
+          <div class="fase">
+            <h3 class="display">Começando em Taboão da Serra.</h3>
+            <p>Igreja Asafe · O ponto de partida. Tudo começa aqui.</p>
           </div>
-        </div>
-        <div>
-          <div class="mapa" id="mapa-grande" role="img" aria-label="Mapa interativo do Brasil mostrando a expansão nacional a partir de Taboão da Serra">
-            <span class="ancora" data-ancora data-cor="#EBE9E4" style="left:65.8%; top:70.6%; width:22px; height:22px; --cor: var(--papel)" aria-hidden="true"></span>
+          <div class="fase">
+            <h3 class="display">Expandindo pelos Estados.</h3>
+            <p>Uma onda que se espalha: de Taboão da Serra para o Estado e regiões vizinhas.</p>
           </div>
-          <p class="mapa-legenda">Onda de expansão missionária pelo Brasil</p>
+          <div class="fase">
+            <h3 class="display">Alcançando todo o Brasil.</h3>
+            <p>Nosso campo missionário é o país inteiro. Cada ponto representa pessoas.</p>
+          </div>
         </div>
       </div>
+      <div class="mapa" id="mapa-grande" role="img" aria-label="Mapa do Brasil: o movimento se espalha a partir de Taboão da Serra, em São Paulo, até todo o país"></div>
     </div>
   </section>
 
-  <section class="cena bairros" data-fx-fundo="#1F5BF2" data-fx-tinta="#EBE9E4">
-    <h2 class="display" data-fx="subir">Quem ainda não contemplou Cristo?</h2>
-    <ul class="lista-bairros">
-      <li data-fx="surgir">Taboão da Serra</li>
-      <li data-fx="surgir" data-fx-atraso="80">Grande São Paulo</li>
-      <li data-fx="surgir" data-fx-atraso="160">Região Sudeste</li>
-      <li data-fx="surgir" data-fx-atraso="240">Região Sul</li>
-      <li data-fx="surgir" data-fx-atraso="320">Centro-Oeste</li>
-      <li data-fx="surgir" data-fx-atraso="400">Região Nordeste</li>
-      <li data-fx="surgir" data-fx-atraso="480">Região Norte</li>
-      <li data-fx="surgir" data-fx-atraso="560">Todo o Brasil</li>
+  <section class="cena bairros" data-tom="azul">
+    <h2 class="display" data-r="linhas">Quem ainda não contemplou Cristo?</h2>
+    <ul class="lista-bairros" data-r="lista">
+      <li data-regua><span aria-hidden="true"></span>Taboão da Serra</li>
+      <li data-regua><span aria-hidden="true"></span>Grande São Paulo</li>
+      <li data-regua><span aria-hidden="true"></span>Região Sudeste</li>
+      <li data-regua><span aria-hidden="true"></span>Região Sul</li>
+      <li data-regua><span aria-hidden="true"></span>Centro-Oeste</li>
+      <li data-regua><span aria-hidden="true"></span>Região Nordeste</li>
+      <li data-regua><span aria-hidden="true"></span>Região Norte</li>
+      <li data-regua><span aria-hidden="true"></span>Todo o Brasil</li>
     </ul>
-    <p class="display cada">
-      <span data-fx="subir">Cada ponto representa pessoas.</span>
-      <span data-fx="subir" data-fx-atraso="200">Cada pessoa representa uma história.</span>
-      <span class="preto-t" data-fx="subir" data-fx-atraso="400">Cada história importa para Deus.</span>
+    <p class="display cada" data-r="lista">
+      <span>Cada ponto representa pessoas.</span>
+      <span>Cada pessoa representa uma história.</span>
+      <span class="destaque">Cada história importa para Deus.</span>
     </p>
   </section>
 
   <!-- ============ 5. O DIA 31 ============ -->
-  <section class="cena comeco" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <p class="rotulo quando" data-fx="surgir">Sábado · 31 de outubro de 2026</p>
-    <h2 class="display" data-fx="subir">O dia 31 é<br>apenas <span class="azul-t">o começo.</span></h2>
+  <section class="cena comeco" data-tom="papel">
+    <h2 class="display" data-r="linhas">O dia 31 é apenas <span class="destaque">o começo.</span></h2>
+    <p class="quando" data-r="sobe">Sábado, 31 de outubro de 2026</p>
   </section>
 
-  <section class="cena frentes" data-fx-fixa data-fx-altura="3.5" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <div class="fx-palco">
-      <div class="cabeca">
-        <div>
-          <p class="rotulo azul-t">Uma missão</p>
-          <h2 class="display">Cinco frentes.</h2>
-        </div>
-        <p>Cada frente sustenta uma parte do movimento. Juntas, caminham na mesma direção.</p>
-      </div>
-      <div class="trilho" data-fx="trilho">
-        <article class="frente">
-          <p class="rotulo">Frente 01 / 05</p>
-          <h3 class="display">Coordenação</h3>
+  <section class="cena frentes" data-tom="papel" aria-labelledby="t-frentes">
+    <div class="cabeca">
+      <h2 class="display" id="t-frentes" data-r="linhas">Cinco frentes.</h2>
+      <p data-r="sobe">Cada frente sustenta uma parte do movimento. Juntas, caminham na mesma direção.</p>
+    </div>
+    <ul class="lista-frentes">
+      <li class="frente" data-regua>
+        <h3 class="display" data-r="sobe">Coordenação</h3>
+        <div class="corpo" data-r="sobe">
           <p class="desc">A equipe que mantém todas as frentes caminhando juntas, na mesma direção.</p>
-          <p class="rotulo">Responsável por</p>
-          <ul><li>Organização</li><li>Planejamento</li><li>Comunicação</li><li>Direcionamento</li></ul>
-        </article>
-        <article class="frente">
-          <p class="rotulo">Frente 02 / 05</p>
-          <h3 class="display">Equipe de mídia</h3>
+          <p class="sub">Responsável por</p>
+          <ul class="etiquetas"><li>Organização</li><li>Planejamento</li><li>Comunicação</li><li>Direcionamento</li></ul>
+        </div>
+      </li>
+      <li class="frente" data-regua>
+        <h3 class="display" data-r="sobe">Equipe de mídia</h3>
+        <div class="corpo" data-r="sobe">
           <p class="desc">Quem conta a história do movimento para dentro e para fora da igreja.</p>
-          <p class="rotulo">Responsável por</p>
-          <ul><li>Divulgação</li><li>Redes sociais</li><li>Registros</li><li>Identidade visual</li><li>Conteúdo</li></ul>
-        </article>
-        <article class="frente">
-          <p class="rotulo">Frente 03 / 05</p>
-          <h3 class="display">Comissionamento</h3>
+          <p class="sub">Responsável por</p>
+          <ul class="etiquetas"><li>Divulgação</li><li>Redes sociais</li><li>Registros</li><li>Identidade visual</li><li>Conteúdo</li></ul>
+        </div>
+      </li>
+      <li class="frente" data-regua>
+        <h3 class="display" data-r="sobe">Comissionamento</h3>
+        <div class="corpo" data-r="sobe">
           <p class="desc forte">A equipe que irá às ruas.</p>
-          <p class="rotulo">Objetivos</p>
-          <ul><li>Evangelizar</li><li>Ouvir</li><li>Orar</li><li>Convidar</li><li>Acolher</li></ul>
-        </article>
-        <article class="frente">
-          <p class="rotulo">Frente 04 / 05</p>
-          <h3 class="display">Ação social</h3>
+          <p class="sub">Objetivos</p>
+          <ul class="etiquetas"><li>Evangelizar</li><li>Ouvir</li><li>Orar</li><li>Convidar</li><li>Acolher</li></ul>
+        </div>
+      </li>
+      <li class="frente" data-regua>
+        <h3 class="display" data-r="sobe">Ação social</h3>
+        <div class="corpo" data-r="sobe">
           <p class="desc forte">O Evangelho também alcança necessidades reais.</p>
-          <p class="desc">Quando uma vulnerabilidade for identificada:</p>
-          <ol>
+          <p class="sub">Quando uma vulnerabilidade for identificada:</p>
+          <ol class="etapas">
             <li><span class="n">01</span>O caso será registrado.</li>
             <li><span class="n">02</span>Encaminhado à equipe social.</li>
             <li><span class="n">03</span>Avaliado por assistentes sociais.</li>
             <li><span class="n">04</span>Acompanhado com responsabilidade.</li>
           </ol>
-        </article>
-        <article class="frente">
-          <p class="rotulo">Frente 05 / 05</p>
-          <h3 class="display">Suprimento</h3>
+        </div>
+      </li>
+      <li class="frente" data-regua>
+        <h3 class="display" data-r="sobe">Suprimento</h3>
+        <div class="corpo" data-r="sobe">
           <p class="desc forte">Uma equipe servindo quem está servindo.</p>
-          <p class="rotulo">Responsável por</p>
-          <ul><li>Alimentação</li><li>Água</li><li>Apoio logístico</li><li>Estrutura</li></ul>
-        </article>
-        <div class="fim" aria-hidden="true"></div>
-      </div>
-    </div>
+          <p class="sub">Responsável por</p>
+          <ul class="etiquetas"><li>Alimentação</li><li>Água</li><li>Apoio logístico</li><li>Estrutura</li></ul>
+        </div>
+      </li>
+    </ul>
   </section>
 
-  <section class="cena treino" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <div class="cartao" data-fx="crescer">
-      <p class="rotulo">Comissionamento</p>
+  <section class="cena treino" data-tom="papel">
+    <div class="cartao" data-r="sobe">
       <h2 class="display">Treinamento</h2>
-      <p class="txt">Antes da ação teremos um treinamento especial. Uma missionária estará conosco preparando todos os participantes.</p>
+      <p class="txt">Antes da ação do comissionamento teremos um treinamento especial. Uma missionária estará conosco preparando todos os participantes.</p>
       <dl class="detalhes">
         <div><dt>Data</dt><dd id="treino-data">Terça-feira, 27 de outubro</dd></div>
         <div><dt>Horário</dt><dd id="treino-horario">20h</dd></div>
@@ -978,150 +716,142 @@ a { color: inherit; }
     </div>
   </section>
 
-  <section class="cena dia" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <p class="rotulo" data-fx="surgir">Dia 31</p>
-    <h2 class="display" data-fx="subir">Como será o dia?</h2>
-    <ol class="agenda">
-      <li data-fx="subir"><span class="h">12h00</span><span class="o">Encontro no Arena</span></li>
-      <li data-fx="subir"><span class="h">12h00 às 14h00</span><span class="o">Evangelismo</span></li>
-      <li data-fx="subir"><span class="h">14h00</span><span class="o">Retorno ao ponto de encontro</span></li>
-      <li data-fx="subir"><span class="h">14h30</span><span class="o">Almoço na Asafe</span></li>
-      <li data-fx="subir"><span class="h">16h00</span><span class="o">Intercessão e oração</span></li>
-      <li data-fx="subir"><span class="h">17h00</span><span class="o">Preparação final</span></li>
-      <li data-fx="subir" class="final"><span class="h">18h00</span><span class="o">Culto Evangelístico</span></li>
+  <section class="cena dia" data-tom="papel">
+    <h2 class="display" data-r="linhas">Como será o Dia 31?</h2>
+    <ol class="agenda" data-r="lista">
+      <li data-regua><span class="h">12h00</span><span class="o">Encontro no Arena</span></li>
+      <li data-regua><span class="h">12h00 às 14h00</span><span class="o">Evangelismo</span></li>
+      <li data-regua><span class="h">14h00</span><span class="o">Retorno ao ponto de encontro</span></li>
+      <li data-regua><span class="h">14h30</span><span class="o">Almoço na Asafe</span></li>
+      <li data-regua><span class="h">16h00</span><span class="o">Intercessão e oração</span></li>
+      <li data-regua><span class="h">17h00</span><span class="o">Preparação final</span></li>
+      <li class="final"><span class="h">18h00</span><span class="o">Culto Evangelístico</span></li>
     </ol>
   </section>
 
   <!-- ============ 6. O CHAMADO ============ -->
-  <section class="cena chamado" data-fx-fundo="#16171C" data-fx-tinta="#EBE9E4">
-    <h2 class="display" data-fx="subir">E se todos nós fizermos a nossa parte?</h2>
+  <section class="cena chamado" data-tom="preto">
+    <h2 class="display" data-r="linhas">E se todos nós fizermos a nossa parte?</h2>
     <div class="imagine">
-      <p class="rotulo" data-fx="surgir">Imagine</p>
-      <ul>
-        <li data-fx="esquerda">Uma família restaurada.</li>
-        <li data-fx="esquerda" data-fx-atraso="120">Um jovem encontrando propósito.</li>
-        <li data-fx="esquerda" data-fx-atraso="240">Uma criança ouvindo sobre Jesus pela primeira vez.</li>
-        <li data-fx="esquerda" data-fx-atraso="360">Uma vida sendo transformada.</li>
+      <p class="lead" data-r="sobe">Imagine:</p>
+      <ul data-r="lista">
+        <li data-regua>Uma família restaurada.</li>
+        <li data-regua>Um jovem encontrando propósito.</li>
+        <li data-regua>Uma criança ouvindo sobre Jesus pela primeira vez.</li>
+        <li data-regua>Uma vida sendo transformada.</li>
       </ul>
     </div>
 
     <div class="sonho">
-      <p class="rotulo" data-fx="surgir">Nosso sonho</p>
-      <s data-fx="surgir">Não é realizar um grande evento.</s>
-      <h3 class="display" data-fx="subir">É construir uma cultura missionária.</h3>
-      <p class="conhecido" data-fx="subir" data-fx-atraso="200">É fazer com que Cristo seja conhecido.</p>
+      <p class="lead" data-r="sobe">Nosso sonho <s class="risco" data-risco>não é realizar um grande evento.</s></p>
+      <h3 class="display" data-r="linhas">É construir uma cultura missionária.</h3>
+      <p class="conhecido" data-r="sobe">É fazer com que Cristo seja conhecido.</p>
     </div>
 
     <div class="um">
-      <p class="rotulo" data-fx="surgir">Um movimento interdenominacional</p>
-      <h3 class="display">
-        <span data-fx="direita">Igrejas diferentes.</span>
-        <span data-fx="direita" data-fx-atraso="150">Uma missão.</span>
-        <span data-fx="direita" data-fx-atraso="300">Um Evangelho.</span>
-        <span data-fx="direita" data-fx-atraso="450">Um Reino.</span>
+      <h3 class="display" data-r="lista">
+        <span>Igrejas diferentes.</span>
+        <span>Uma missão.</span>
+        <span>Um Evangelho.</span>
+        <span>Um Reino.</span>
       </h3>
+      <p class="lead" data-r="sobe">Um movimento interdenominacional.</p>
     </div>
   </section>
 
-  <section class="cena ide" data-fx-fundo="#16171C" data-fx-tinta="#EBE9E4">
-    <p class="rotulo" data-fx="surgir">O chamado</p>
+  <section class="cena ide" data-tom="preto" aria-label="O chamado">
     <blockquote>
-      <p class="display" data-fx="palavras" data-fx-duracao="1800">“Ide por todo o mundo e pregai o Evangelho a toda criatura.”</p>
-      <cite data-fx="surgir" data-fx-atraso="1600">Marcos 16:15</cite>
+      <p class="display" data-leitura>“Ide por todo o mundo e pregai o Evangelho a toda criatura.”</p>
+      <cite data-r="sobe">Marcos 16:15</cite>
     </blockquote>
   </section>
 
   <!-- ============ 7. INSCRIÇÃO ============ -->
-  <section class="cena participar" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <p class="rotulo" data-fx="surgir">Seu lugar no movimento</p>
-    <h2 class="display" data-fx="subir">Como você pode participar?</h2>
-    <div class="chips" id="chips">
-      <button type="button" class="chip" data-fx="subir" data-frente="Evangelizando"><span class="n">01</span><span class="nome">Evangelizando</span></button>
-      <button type="button" class="chip" data-fx="subir" data-fx-atraso="60" data-frente="Mídia"><span class="n">02</span><span class="nome">Mídia</span></button>
-      <button type="button" class="chip" data-fx="subir" data-fx-atraso="120" data-frente="Suprimento"><span class="n">03</span><span class="nome">Suprimento</span></button>
-      <button type="button" class="chip" data-fx="subir" data-fx-atraso="180" data-frente="Ação social"><span class="n">04</span><span class="nome">Ação social</span></button>
-      <button type="button" class="chip" data-fx="subir" data-fx-atraso="240" data-frente="Intercessão"><span class="n">05</span><span class="nome">Intercessão</span></button>
-      <a class="chip cta" data-fx="subir" data-fx-atraso="300" href="#inscricao"><span class="n">Inscrição</span><span class="nome">Escolha sua frente</span></a>
+  <section class="cena participar" data-tom="papel">
+    <h2 class="display" data-r="linhas">Como você pode participar?</h2>
+    <p class="lead" data-r="sobe">Escolha onde quer servir. A frente escolhida já vai marcada no formulário.</p>
+    <div class="chips" id="chips" data-r="lista">
+      <button type="button" class="chip" data-frente="Evangelizando"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Evangelizando</span></button>
+      <button type="button" class="chip" data-frente="Mídia"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Mídia</span></button>
+      <button type="button" class="chip" data-frente="Suprimento"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Suprimento</span></button>
+      <button type="button" class="chip" data-frente="Ação social"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Ação social</span></button>
+      <button type="button" class="chip" data-frente="Intercessão"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Intercessão</span></button>
     </div>
+    <a class="botao ir" href="#inscricao" data-r="sobe">Ir para a inscrição<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </section>
 
-  <section class="cena inscricao-secao" id="inscricao" data-fx-fundo="#EBE9E4" data-fx-tinta="#16171C">
-    <div class="quadro-form-dark" data-fx="crescer">
-      <div class="cabecalho-form">
-        <p class="rotulo-tag">INSCRIÇÃO · DIA 31</p>
-        <h2 class="display">FAÇA PARTE DO MOVIMENTO.</h2>
-        <p class="sub">Depois de se inscrever, você recebe as boas-vindas por e-mail e no WhatsApp, com o link do grupo do movimento.</p>
-      </div>
+  <section class="cena inscricao-secao" id="inscricao" data-tom="papel">
+    <div class="quadro-form">
+      <h2>Faça parte do movimento.</h2>
+      <p class="sub">Depois de se inscrever, você recebe as boas-vindas no WhatsApp, com o link do grupo do movimento.</p>
 
-      <form id="form-inscricao" class="form-grid-dark" novalidate>
+      <form id="form-inscricao" class="form-grade" novalidate>
         <div class="form-linha">
-          <div class="campo-dark">
+          <div class="campo">
             <label for="f-nome">Nome</label>
-            <input id="f-nome" name="nome" type="text" autocomplete="given-name" placeholder="Seu nome" required>
-            <p class="erro" id="e-nome" aria-live="polite"></p>
+            <input id="f-nome" name="nome" type="text" autocomplete="given-name" autocapitalize="words" placeholder="Maria" aria-describedby="e-nome" required>
+            <p class="erro" id="e-nome"></p>
           </div>
-          <div class="campo-dark">
+          <div class="campo">
             <label for="f-sobrenome">Sobrenome</label>
-            <input id="f-sobrenome" name="sobrenome" type="text" autocomplete="family-name" placeholder="Seu sobrenome" required>
-            <p class="erro" id="e-sobrenome" aria-live="polite"></p>
+            <input id="f-sobrenome" name="sobrenome" type="text" autocomplete="family-name" autocapitalize="words" placeholder="Silva" aria-describedby="e-sobrenome" required>
+            <p class="erro" id="e-sobrenome"></p>
           </div>
         </div>
 
         <div class="form-linha">
-          <div class="campo-dark">
-            <label for="f-telefone">Telefone (WhatsApp)</label>
-            <input id="f-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000" required>
-            <p class="erro" id="e-telefone" aria-live="polite"></p>
+          <div class="campo">
+            <label for="f-telefone">Celular com WhatsApp</label>
+            <input id="f-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 91234-5678" aria-describedby="e-telefone" required>
+            <p class="erro" id="e-telefone"></p>
           </div>
-          <div class="campo-dark">
+          <div class="campo">
             <label for="f-email">E-mail</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required>
-            <p class="erro" id="e-email" aria-live="polite"></p>
+            <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" placeholder="voce@exemplo.com" aria-describedby="e-email" required>
+            <p class="erro" id="e-email"></p>
           </div>
         </div>
 
-        <div class="divisao-secao">
-          <p class="subtitulo-form">Endereço</p>
-        </div>
+        <fieldset>
+          <legend>Endereço</legend>
+          <div class="form-linha">
+            <div class="campo">
+              <label for="f-cep">CEP</label>
+              <input id="f-cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="06147-100" aria-describedby="cep-status e-cep" required>
+              <p class="cep-status" id="cep-status" aria-live="polite" hidden></p>
+              <p class="erro" id="e-cep"></p>
+            </div>
+            <div class="campo">
+              <label for="f-rua">Rua</label>
+              <input id="f-rua" name="rua" type="text" autocomplete="address-line1" placeholder="Rua ou avenida" aria-describedby="e-rua" required>
+              <p class="erro" id="e-rua"></p>
+            </div>
+          </div>
 
-        <div class="form-linha">
-          <div class="campo-dark">
-            <label for="f-cep">CEP</label>
-            <input id="f-cep" name="cep" type="text" inputmode="numeric" placeholder="06147-100" required>
-            <p class="cep-status-msg" id="cep-status" style="display:none;" aria-live="polite"></p>
-            <p class="erro" id="e-cep" aria-live="polite"></p>
+          <div class="form-linha">
+            <div class="campo">
+              <label for="f-numero">Número e complemento</label>
+              <input id="f-numero" name="numero" type="text" autocomplete="address-line2" placeholder="120, apto 32" aria-describedby="e-numero" required>
+              <p class="erro" id="e-numero"></p>
+            </div>
+            <div class="campo">
+              <label for="f-bairro">Bairro</label>
+              <input id="f-bairro" name="bairro" type="text" autocomplete="address-level3" placeholder="Seu bairro" aria-describedby="e-bairro" required>
+              <p class="erro" id="e-bairro"></p>
+            </div>
           </div>
-          <div class="campo-dark">
-            <label for="f-rua">Rua</label>
-            <input id="f-rua" name="rua" type="text" placeholder="Nome da rua / avenida" required>
-            <p class="erro" id="e-rua" aria-live="polite"></p>
-          </div>
-        </div>
 
-        <div class="form-linha">
-          <div class="campo-dark">
-            <label for="f-numero">Número e complemento</label>
-            <input id="f-numero" name="numero" type="text" placeholder="Ex.: 120, apto 32" required>
-            <p class="erro" id="e-numero" aria-live="polite"></p>
-          </div>
-          <div class="campo-dark">
-            <label for="f-bairro">Bairro</label>
-            <input id="f-bairro" name="bairro" type="text" placeholder="Seu bairro" required>
-            <p class="erro" id="e-bairro" aria-live="polite"></p>
-          </div>
-        </div>
-
-        <div class="form-linha">
-          <div class="campo-dark">
-            <label for="f-cidade">Cidade</label>
-            <input id="f-cidade" name="cidade" type="text" placeholder="Sua cidade" required>
-            <p class="erro" id="e-cidade" aria-live="polite"></p>
-          </div>
-          <div class="campo-dark">
-            <label for="f-estado">Estado</label>
-            <select id="f-estado" name="estado" required>
-              <option value="">Selecione o estado</option>
-              <option value="AC">Acre (AC)</option>
+          <div class="form-linha">
+            <div class="campo">
+              <label for="f-cidade">Cidade</label>
+              <input id="f-cidade" name="cidade" type="text" autocomplete="address-level2" placeholder="Taboão da Serra" aria-describedby="e-cidade" required>
+              <p class="erro" id="e-cidade"></p>
+            </div>
+            <div class="campo">
+              <label for="f-estado">Estado</label>
+              <select id="f-estado" name="estado" autocomplete="address-level1" aria-describedby="e-estado" required>
+                <option value="">Selecione o estado</option>
+          <option value="AC">Acre (AC)</option>
               <option value="AL">Alagoas (AL)</option>
               <option value="AP">Amapá (AP)</option>
               <option value="AM">Amazonas (AM)</option>
@@ -1148,72 +878,76 @@ a { color: inherit; }
               <option value="SP">São Paulo (SP)</option>
               <option value="SE">Sergipe (SE)</option>
               <option value="TO">Tocantins (TO)</option>
-            </select>
-            <p class="erro" id="e-estado" aria-live="polite"></p>
+              </select>
+              <p class="erro" id="e-estado"></p>
+            </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div class="form-linha">
-          <div class="campo-dark">
-            <label for="f-igreja">Igreja onde congrega</label>
-            <input id="f-igreja" name="igreja" type="text" placeholder="Nome da sua igreja" required>
-            <p class="erro" id="e-igreja" aria-live="polite"></p>
+        <fieldset>
+          <legend>Onde você serve</legend>
+          <div class="form-linha">
+            <div class="campo">
+              <label for="f-igreja">Igreja onde congrega</label>
+              <input id="f-igreja" name="igreja" type="text" autocomplete="off" placeholder="Nome da sua igreja" aria-describedby="e-igreja" required>
+              <p class="erro" id="e-igreja"></p>
+            </div>
+            <div class="campo">
+              <label for="f-frente">Ministério de atuação</label>
+              <select id="f-frente" name="frente" aria-describedby="e-frente" required>
+                <option value="">Selecione uma frente</option>
+                <option value="Evangelizando">Evangelizando</option>
+                <option value="Mídia">Mídia</option>
+                <option value="Suprimento">Suprimento</option>
+                <option value="Ação social">Ação social</option>
+                <option value="Intercessão">Intercessão</option>
+              </select>
+              <p class="erro" id="e-frente"></p>
+            </div>
           </div>
-          <div class="campo-dark">
-            <label for="f-frente">Ministério de atuação</label>
-            <select id="f-frente" name="frente" required>
-              <option value="">Selecione uma frente</option>
-              <option value="Evangelizando">Evangelizando</option>
-              <option value="Mídia">Mídia</option>
-              <option value="Suprimento">Suprimento</option>
-              <option value="Ação social">Ação social</option>
-              <option value="Intercessão">Intercessão</option>
-            </select>
-            <p class="erro" id="e-frente" aria-live="polite"></p>
-          </div>
-        </div>
+        </fieldset>
 
-        <label class="lgpd-box">
-          <input type="checkbox" id="f-lgpd" name="lgpd" required checked>
+        <label class="lgpd">
+          <input type="checkbox" id="f-lgpd" name="lgpd" aria-describedby="e-lgpd" required checked>
           <span>Autorizo o Behold Movement a guardar meus dados e a falar comigo por e-mail e WhatsApp sobre o movimento. Posso pedir para sair a qualquer momento.</span>
         </label>
+        <p class="erro" id="e-lgpd"></p>
 
         <div class="hp" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
           <label for="f-site">Não preencha este campo</label>
           <input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off">
         </div>
 
-        <button class="botao-submit-dark" type="submit">ENVIAR INSCRIÇÃO</button>
+        <button class="botao-enviar" type="submit"><span class="rotulo-botao">Enviar inscrição</span><svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="giro" aria-hidden="true"></span></button>
         <p class="estado" id="estado" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
 
   <!-- ============ INSTAGRAM ============ -->
-  <section class="cena ig-faixa" data-fx-fundo="#16171C" data-fx-tinta="#EBE9E4" aria-label="Instagram do movimento">
-    <p class="rotulo" data-fx="surgir">Acompanhe o movimento</p>
-    <a class="arroba js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" data-fx="esquerda">@beholdmvmt<span class="seta" aria-hidden="true">↗</span></a>
-    <p class="txt" data-fx="subir" data-fx-atraso="150">Avisos, bastidores e tudo o que acontece no movimento, antes e depois do Dia 31.</p>
-    <a class="botao js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" data-fx="surgir" data-fx-atraso="300"><svg class="ig-icone" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg> Seguir no Instagram</a>
+  <section class="cena ig-faixa" data-tom="preto" aria-label="Instagram do movimento">
+    <a class="arroba js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" data-r="sobe">@beholdmvmt<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    <p class="txt" data-r="sobe">Acompanhe o movimento: avisos, bastidores e tudo o que acontece, antes e depois do Dia 31.</p>
+    <a class="botao js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" data-r="sobe"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>Seguir no Instagram</a>
   </section>
 
   <!-- ============ FECHAMENTO ============ -->
-  <section class="cena fecho-final" data-fx-fundo="#1F5BF2" data-fx-tinta="#EBE9E4">
+  <section class="cena fecho-final" data-tom="azul">
     <div>
-      <p class="display marca-final" data-fx="subir">Behold<br>Movement</p>
-      <p class="display frase">
-        <span class="preto-t" data-fx="subir">Contemple Cristo</span>
-        <span data-fx="subir" data-fx-atraso="150">e faça Cristo ser contemplado.</span>
+      <p class="display marca-final" data-r="linhas">Behold<br>Movement</p>
+      <p class="display frase" data-r="lista">
+        <span class="destaque">Contemple Cristo</span>
+        <span>e faça Cristo ser contemplado.</span>
       </p>
-      <div class="acoes" data-fx="surgir" data-fx-atraso="300">
-        <a class="botao claro" href="#inscricao">Quero participar</a>
-        <a class="botao contorno js-instagram" id="link-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener"><svg class="ig-icone" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg> @beholdmvmt</a>
+      <div class="acoes" data-r="sobe">
+        <a class="botao claro" href="#inscricao">Quero participar<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+        <a class="botao contorno js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>@beholdmvmt</a>
       </div>
     </div>
     <footer>
       <span>2026</span>
       <span>Igreja Asafe · Taboão da Serra</span>
-      <a class="js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" style="text-decoration:none">Instagram @beholdmvmt</a>
+      <a class="js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener">Instagram @beholdmvmt</a>
       <span>Contemple Cristo</span>
     </footer>
   </section>
@@ -1226,7 +960,7 @@ a { color: inherit; }
    ===================================================================== */
 var CONFIG = {
   // Webhook do n8n que recebe as inscrições (POST application/x-www-form-urlencoded).
-  // Grava na planilha, manda o e-mail de boas-vindas e o WhatsApp pelo Chatwoot.
+  // Grava na planilha e manda as boas-vindas pelo WhatsApp (Chatwoot); o e-mail é opcional no n8n.
   WEBHOOK_URL: "https://n8nai.frontia.com.br/webhook/behold-inscricao",
 
   // Link do Instagram do movimento, ex.: "https://instagram.com/beholdmovement"
@@ -1242,21 +976,13 @@ var CONFIG = {
 
 (function () {
   "use strict";
-  var reduzido = window.location.search.indexOf("reduced=1") !== -1;
-
-  /* ---------- movimento reduzido: cada seção com a sua cor, sem transição ---------- */
-  if (reduzido) {
-    document.querySelectorAll("[data-fx-fundo]").forEach(function (s) {
-      s.style.background = s.dataset.fxFundo;
-      s.style.color = s.dataset.fxTinta;
-    });
-  }
+  var reduzido = document.documentElement.classList.contains("reduz") || !document.documentElement.classList.contains("mov");
 
   /* ---------- placeholders configuráveis ---------- */
   ["data", "horario", "local"].forEach(function (k) {
     var v = CONFIG.TREINAMENTO[k];
     var el = document.getElementById("treino-" + k);
-    if (v) el.textContent = v; else el.classList.add("vazio");
+    if (v) el.textContent = v; else { el.textContent = "A definir"; el.classList.add("vazio"); }
   });
   document.querySelectorAll(".js-instagram").forEach(function (a) { a.href = CONFIG.INSTAGRAM_URL; });
 
@@ -1356,51 +1082,12 @@ var CONFIG = {
 
     var gRot = el("g", { transform: "translate(" + (ASAFE[0] + 16) + "," + (ASAFE[1] - 14) + ")" }, gOrigem);
     el("rect", { x: -4, y: -18, width: 235, height: 26, rx: 4, fill: "#16171C", opacity: 0.9, stroke: "#7FA2FF", "stroke-width": 1 }, gRot);
+    gRot.setAttribute("class", "rotulo-origem");
     var tSigla = el("text", { x: 6, y: 0, fill: "#EBE9E4", "font-size": 13, "font-weight": "bold", "letter-spacing": 1 }, gRot);
     tSigla.textContent = "TABOÃO DA SERRA / SP";
   }
 
   desenharMapa(document.getElementById("mapa-grande"), true);
-  desenharMapa(document.getElementById("mapa-pequeno"), false);
-
-  /* ---------- o ponto que acompanha o visitante ---------- */
-  var ponto = document.getElementById("ponto");
-  var ancoras = Array.prototype.slice.call(document.querySelectorAll("[data-ancora]"));
-  var BASE = 40, aceso = false;
-  var ancoraLugar = document.querySelector("#mapa-pequeno [data-ancora]");
-  function suave(t) { return t * t * (3 - 2 * t); }
-  function quadro() {
-    var vh = window.innerHeight, vw = window.innerWidth, centro = vh / 2;
-    var melhor = null, peso = 0;
-    ancoras.forEach(function (a) {
-      var r = a.getBoundingClientRect();
-      if (!r.width) return;
-      var d = Math.abs(r.top + r.height / 2 - centro) / vh;
-      var w = suave(Math.max(0, Math.min(1, (0.6 - d) / 0.36)));
-      if (w > peso) { peso = w; melhor = { r: r, a: a }; }
-    });
-    var repouso = { x: vw < 600 ? 9 : 26, y: centro, tam: vw < 600 ? 6 : 9 };
-    var x = repouso.x, y = repouso.y, tam = repouso.tam;
-    if (melhor) {
-      var ax = melhor.r.left + melhor.r.width / 2, ay = melhor.r.top + melhor.r.height / 2, at = melhor.r.width;
-      x += (ax - x) * peso; y += (ay - y) * peso; tam += (at - tam) * peso;
-    }
-    ponto.style.transform = "translate(" + (x - tam / 2).toFixed(1) + "px," + (y - tam / 2).toFixed(1) + "px) scale(" + (tam / BASE).toFixed(4) + ")";
-    ponto.style.background = melhor && peso > 0.5 && melhor.a.dataset.cor ? melhor.a.dataset.cor : "";
-    ponto.classList.toggle("pulsa", !!(aceso && melhor && peso > 0.5 && melhor.a === ancoraLugar));
-    requestAnimationFrame(quadro);
-  }
-  if (!reduzido) requestAnimationFrame(quadro);
-
-  /* ---------- links internos com rolagem suave ---------- */
-  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      var alvo = document.querySelector(a.getAttribute("href"));
-      if (!alvo) return;
-      e.preventDefault();
-      alvo.scrollIntoView({ behavior: reduzido ? "auto" : "smooth" });
-    });
-  });
 
   /* ---------- frentes: os botões escolhem a frente no formulário ---------- */
   var selFrente = document.getElementById("f-frente");
@@ -1413,7 +1100,7 @@ var CONFIG = {
       selFrente.value = c.dataset.frente;
       marcarChips();
       document.getElementById("inscricao").scrollIntoView({ behavior: reduzido ? "auto" : "smooth" });
-      setTimeout(function () { document.getElementById("f-nome").focus({ preventScroll: true }); }, reduzido ? 0 : 700);
+      setTimeout(function () { document.getElementById("f-nome").focus({ preventScroll: true }); }, reduzido ? 0 : 900);
     });
   });
   selFrente.addEventListener("change", marcarChips);
@@ -1452,15 +1139,15 @@ var CONFIG = {
       fCep.value = formatted;
 
       if (digits.length === 8) {
-        cepStatus.style.display = "block";
-        cepStatus.className = "cep-status-msg";
-        cepStatus.textContent = "Buscando endereço...";
+        cepStatus.hidden = false;
+        cepStatus.className = "cep-status";
+        cepStatus.textContent = "Buscando endereço…";
 
         fetch("https://viacep.com.br/ws/" + digits + "/json/")
           .then(function (res) { return res.json(); })
           .then(function (data) {
             if (data.erro) {
-              cepStatus.className = "cep-status-msg erro-cep";
+              cepStatus.className = "cep-status erro-cep";
               cepStatus.textContent = "Endereço não encontrado. Confira o CEP e preencha o número.";
             } else {
               if (data.logradouro) fRua.value = data.logradouro;
@@ -1468,17 +1155,17 @@ var CONFIG = {
               if (data.localidade) fCidade.value = data.localidade;
               if (data.uf) fEstado.value = data.uf;
 
-              cepStatus.className = "cep-status-msg";
+              cepStatus.className = "cep-status";
               cepStatus.textContent = "Endereço encontrado!";
               if (fNumero) fNumero.focus();
             }
           })
           .catch(function () {
-            cepStatus.className = "cep-status-msg erro-cep";
+            cepStatus.className = "cep-status erro-cep";
             cepStatus.textContent = "Erro ao buscar CEP. Preencha seu endereço manualmente.";
           });
       } else {
-        cepStatus.style.display = "none";
+        cepStatus.hidden = true;
         cepStatus.textContent = "";
       }
     });
@@ -1512,7 +1199,10 @@ var CONFIG = {
     });
 
     var lgpd = form.elements.lgpd;
-    if (lgpd && !lgpd.checked) {
+    var errLgpd = document.getElementById("e-lgpd");
+    errLgpd.textContent = lgpd.checked ? "" : "Para se inscrever, marque a autorização acima.";
+    lgpd.setAttribute("aria-invalid", lgpd.checked ? "false" : "true");
+    if (!lgpd.checked) {
       ok = false;
       if (!primeiro) primeiro = lgpd;
     }
@@ -1551,7 +1241,9 @@ var CONFIG = {
     Object.keys(dados).forEach(function (k) { corpo.append(k, dados[k]); });
 
     var botao = form.querySelector("button[type=submit]");
-    botao.disabled = true; botao.textContent = "ENVIANDO…";
+    var rotuloBotao = botao.querySelector(".rotulo-botao");
+    if (botao.getAttribute("aria-busy") === "true") return;
+    botao.setAttribute("aria-busy", "true"); rotuloBotao.textContent = "Enviando…";
 
     var envio = CONFIG.WEBHOOK_URL
       ? fetch(CONFIG.WEBHOOK_URL, { method: "POST", body: corpo })
@@ -1559,31 +1251,21 @@ var CONFIG = {
       : new Promise(function (ok) { console.info("[Behold] MODO DE TESTE — webhook não configurado. Dados:", dados); setTimeout(ok, 600); });
 
     envio.then(function () {
-      form.reset(); marcarChips();
+      form.reset(); marcarChips(); cepStatus.hidden = true;
       estadoMsg.className = "estado";
-      estadoMsg.textContent = "Inscrição recebida, " + dados.nome.split(" ")[0] + "! Em instantes você recebe as boas-vindas por e-mail e no WhatsApp, com o link do grupo. Enquanto isso, siga ";
+      estadoMsg.textContent = "Inscrição recebida, " + dados.nome.split(" ")[0] + "! Em instantes você recebe as boas-vindas no WhatsApp, com o link do grupo. Enquanto isso, siga ";
       var igMsg = document.createElement("a");
       igMsg.className = "ig-link"; igMsg.href = CONFIG.INSTAGRAM_URL; igMsg.target = "_blank"; igMsg.rel = "noopener"; igMsg.textContent = "@beholdmvmt";
       estadoMsg.appendChild(igMsg);
       estadoMsg.appendChild(document.createTextNode(" no Instagram." + (CONFIG.WEBHOOK_URL ? "" : " (modo de teste)")));
     }).catch(function () {
       estadoMsg.className = "estado erro";
-      estadoMsg.textContent = "Não conseguimos enviar agora. Confira sua conexão e tente de novo.";
+      estadoMsg.textContent = "Não conseguimos enviar agora. Seus dados continuam no formulário: confira sua conexão e toque em Enviar inscrição de novo.";
     }).then(function () {
-      botao.disabled = false; botao.textContent = "ENVIAR INSCRIÇÃO";
+      botao.removeAttribute("aria-busy"); rotuloBotao.textContent = "Enviar inscrição";
     });
   });
 
-  function acenderLugar() {
-    var lugar = document.getElementById("lugar");
-    lugar.classList.add("aceso");
-    document.getElementById("legenda-lugar").textContent = "Este é o seu lugar no movimento.";
-    aceso = true;
-    var svg = document.querySelector("#mapa-pequeno svg");
-    el("circle", { cx: SEU_LUGAR[0], cy: SEU_LUGAR[1], r: 12, fill: "#EBE9E4" }, svg);
-    if (reduzido) return;
-    lugar.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
 })();
 </script>
 </body>
