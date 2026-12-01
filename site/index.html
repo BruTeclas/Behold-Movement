@@ -1243,7 +1243,7 @@ var CONFIG = {
     envio.then(function () {
       form.reset(); marcarChips(); cepStatus.hidden = true;
       estadoMsg.className = "estado";
-      estadoMsg.textContent = "Inscrição recebida, " + dados.nome.split(" ")[0] + "! Em instantes você recebe no WhatsApp o link do grupo do movimento, onde avisamos as próximas ações. Enquanto isso, siga ";
+      estadoMsg.textContent = "Inscrição recebida, " + dados.nome.split(" ")[0] + "! Você vai receber no WhatsApp o link do grupo do movimento, onde avisamos as próximas ações. Enquanto isso, siga ";
       var igMsg = document.createElement("a");
       igMsg.className = "ig-link"; igMsg.href = CONFIG.INSTAGRAM_URL; igMsg.target = "_blank"; igMsg.rel = "noopener"; igMsg.textContent = "@beholdmvmt";
       estadoMsg.appendChild(igMsg);
