@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Behold Movement — Contemple Cristo</title>
-<meta name="description" content="Behold Movement: um movimento interdenominacional para revelar Cristo às pessoas em Taboão da Serra, Embu das Artes e Itapecerica da Serra. Dia 31 de outubro de 2026 é apenas o começo.">
+<meta name="description" content="Behold Movement: um movimento interdenominacional para revelar Cristo às pessoas. Começou em 31 de outubro de 2026, em Taboão da Serra, e agora se expande para Embu das Artes, Itapecerica da Serra e além.">
 <meta property="og:title" content="Behold Movement — Contemple Cristo">
-<meta property="og:description" content="Não é um evento. É um movimento. Escolha sua frente e faça parte.">
+<meta property="og:description" content="Não é um evento. É um movimento. O dia 31 foi só o começo: escolha sua frente e faça parte.">
 <meta name="theme-color" content="#1F5BF2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231F5BF2%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23EBE9E4%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,7 +251,7 @@ button, a, input, select, label { touch-action: manipulation; }
 .mapa-grade { width: 100%; display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: var(--e4); }
 .mapa-cena h2 { font-size: var(--t72); }
 .fases { margin-top: var(--e4); display: grid; gap: var(--e4); }
-.fase h3 { font-size: var(--t40); color: var(--preto); }
+.fase h3 { font-size: var(--t40); color: var(--preto); line-height: 1.02; }
 .fase p { margin-top: var(--e1); font-size: var(--t24); font-weight: 700; max-width: 30ch; }
 .mov .fases { gap: 0; }
 .mov .fase {
@@ -306,9 +306,10 @@ button, a, input, select, label { touch-action: manipulation; }
 .cada span { display: block; }
 @media (max-width: 860px) { .lista-bairros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ===================== 5. o dia 31 ===================== */
-.comeco h2 { font-size: clamp(3.25rem, 1rem + 10vw, 10rem); }
-.comeco .quando { margin-top: var(--e4); font-weight: 800; font-size: var(--t24); }
+/* ===================== o dia 31 foi só o começo ===================== */
+.comeco h2 { font-size: clamp(3rem, 1rem + 9vw, 9.5rem); max-width: 13ch; line-height: 1; }
+.comeco h2 .antes { color: var(--suave); white-space: nowrap; }
+.comeco .quando { margin-top: var(--e4); font-weight: 700; font-size: var(--t24); max-width: 40ch; line-height: 1.4; }
 
 .frentes .cabeca { display: grid; grid-template-columns: 5fr 7fr; gap: var(--e3); align-items: end; }
 .frentes .cabeca h2 { font-size: var(--t104); }
@@ -349,19 +350,6 @@ button, a, input, select, label { touch-action: manipulation; }
 .detalhes dd.vazio { color: var(--suave-preto); font-weight: 500; }
 @media (max-width: 700px) { .detalhes { grid-template-columns: minmax(0, 1fr); } }
 
-.dia h2 { font-size: var(--t104); }
-.agenda { margin-top: var(--e4); }
-.agenda li {
-  --regua-cor: var(--preto); --regua-alt: 1.5px;
-  display: grid; grid-template-columns: minmax(150px, 2fr) 5fr; gap: var(--e3); align-items: baseline;
-  padding: var(--e2) 0;
-}
-.agenda .h { font-family: var(--display); font-size: var(--t40); color: var(--azul); line-height: 1; font-variant-numeric: tabular-nums; }
-.agenda .o { font-weight: 700; font-size: var(--t24); }
-.agenda li.final { background: var(--preto); color: var(--papel); padding: var(--e2) var(--e3); border-radius: 12px; margin-top: var(--e2); }
-.agenda li.final::before { display: none; }
-.agenda li.final .h { color: var(--azul-claro); }
-@media (max-width: 560px) { .agenda li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
 /* ===================== 6. o chamado ===================== */
 .chamado h2 { font-size: var(--t104); max-width: 14ch; }
@@ -372,7 +360,7 @@ button, a, input, select, label { touch-action: manipulation; }
 
 .sonho { margin-top: var(--e6); max-width: 1200px; }
 .sonho .lead { font-size: var(--t40); font-weight: 700; color: var(--suave-preto); line-height: 1.2; }
-.risco { position: relative; display: inline; }
+.risco { position: relative; display: inline; text-decoration: none; }
 [data-risco] { --risco: 1; background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 56%; background-size: calc(var(--risco) * 100%) 0.08em; }
 .mov [data-risco] { --risco: 0; }
 .sonho h3 { font-size: var(--t104); margin-top: var(--e3); }
@@ -522,7 +510,7 @@ button, a, input, select, label { touch-action: manipulation; }
 
 <header class="barra">
   <a class="marca" href="#topo">Behold Movement</a>
-  <span class="data">31 · 10 · 2026</span>
+  <span class="data">Desde 31 · 10 · 2026</span>
   <div class="direita">
     <a class="ig-topo js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" aria-label="Instagram do Behold Movement (@beholdmvmt)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a>
     <a class="botao" href="#inscricao">Quero participar<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
@@ -601,27 +589,34 @@ button, a, input, select, label { touch-action: manipulation; }
     </div>
   </section>
 
-  <!-- ============ 4. O CAMPO ============ -->
+  <!-- ============ 4. O DIA 31 FOI SÓ O COMEÇO ============ -->
+  <!-- O site dizia "O dia 31 é apenas o começo". Depois do dia, a frase se cumpre: o "é apenas" é riscado. -->
+  <section class="cena comeco" data-tom="papel">
+    <h2 class="display" data-r="sobe" aria-label="O dia 31 foi só o começo.">O dia 31 <s class="risco antes" data-risco data-risco-atraso="0.7" aria-hidden="true">é apenas</s> foi só <span class="destaque">o começo.</span></h2>
+    <p class="quando" data-r="sobe">Em 31 de outubro de 2026, o Behold saiu às ruas de Taboão da Serra pela primeira vez. Agora, o movimento continua e se expande.</p>
+  </section>
+
+  <!-- ============ 5. O CAMPO ============ -->
   <section class="cena mapa-cena fixa" data-tom="azul" data-cena="mapa" aria-labelledby="t-campo">
     <div class="mapa-grade">
       <div>
-        <h2 class="display" id="t-campo">Um movimento nacional.</h2>
+        <h2 class="display" id="t-campo">Um movimento que cresce.</h2>
         <div class="fases">
           <div class="fase">
-            <h3 class="display">Começando em Taboão da Serra.</h3>
-            <p>Igreja Asafe · O ponto de partida. Tudo começa aqui.</p>
+            <h3 class="display">Começou em Taboão da Serra.</h3>
+            <p>31 de outubro de 2026, a partir da Igreja Asafe: o ponto de partida.</p>
           </div>
           <div class="fase">
-            <h3 class="display">Expandindo pelos Estados.</h3>
-            <p>Uma onda que se espalha: de Taboão da Serra para o Estado e regiões vizinhas.</p>
+            <h3 class="display">Agora, a expansão.</h3>
+            <p>Uma onda que se espalha: de Taboão da Serra para Embu das Artes, Itapecerica da Serra e as cidades vizinhas.</p>
           </div>
           <div class="fase">
-            <h3 class="display">Alcançando todo o Brasil.</h3>
+            <h3 class="display">A visão: todo o Brasil.</h3>
             <p>Nosso campo missionário é o país inteiro. Cada ponto representa pessoas.</p>
           </div>
         </div>
       </div>
-      <div class="mapa" id="mapa-grande" role="img" aria-label="Mapa do Brasil: o movimento se espalha a partir de Taboão da Serra, em São Paulo, até todo o país"></div>
+      <div class="mapa" id="mapa-grande" role="img" aria-label="Mapa do Brasil: o movimento começou em Taboão da Serra, em São Paulo, e se espalha em direção ao resto do país"></div>
     </div>
   </section>
 
@@ -644,12 +639,7 @@ button, a, input, select, label { touch-action: manipulation; }
     </p>
   </section>
 
-  <!-- ============ 5. O DIA 31 ============ -->
-  <section class="cena comeco" data-tom="papel">
-    <h2 class="display" data-r="linhas">O dia 31 é apenas <span class="destaque">o começo.</span></h2>
-    <p class="quando" data-r="sobe">Sábado, 31 de outubro de 2026</p>
-  </section>
-
+  <!-- ============ 6. AS FRENTES ============ -->
   <section class="cena frentes" data-tom="papel" aria-labelledby="t-frentes">
     <div class="cabeca">
       <h2 class="display" id="t-frentes" data-r="linhas">Cinco frentes.</h2>
@@ -675,7 +665,7 @@ button, a, input, select, label { touch-action: manipulation; }
       <li class="frente" data-regua>
         <h3 class="display" data-r="sobe">Comissionamento</h3>
         <div class="corpo" data-r="sobe">
-          <p class="desc forte">A equipe que irá às ruas.</p>
+          <p class="desc forte">A equipe que vai às ruas.</p>
           <p class="sub">Objetivos</p>
           <ul class="etiquetas"><li>Evangelizar</li><li>Ouvir</li><li>Orar</li><li>Convidar</li><li>Acolher</li></ul>
         </div>
@@ -704,29 +694,17 @@ button, a, input, select, label { touch-action: manipulation; }
     </ul>
   </section>
 
-  <section class="cena treino" data-tom="papel">
+  <!-- Só aparece quando CONFIG.PROXIMO_TREINAMENTO.inicio tem uma data futura (some sozinho depois dela). -->
+  <section class="cena treino" data-tom="papel" id="treino" hidden>
     <div class="cartao" data-r="sobe">
-      <h2 class="display">Treinamento</h2>
-      <p class="txt">Antes da ação do comissionamento teremos um treinamento especial. Uma missionária estará conosco preparando todos os participantes.</p>
+      <h2 class="display">Próximo treinamento</h2>
+      <p class="txt">Antes da próxima ação teremos um treinamento para preparar todos os participantes.</p>
       <dl class="detalhes">
-        <div><dt>Data</dt><dd id="treino-data">Terça-feira, 27 de outubro</dd></div>
-        <div><dt>Horário</dt><dd id="treino-horario">20h</dd></div>
-        <div><dt>Local</dt><dd id="treino-local">Online · o link será enviado no grupo do WhatsApp</dd></div>
+        <div><dt>Data</dt><dd id="treino-data"></dd></div>
+        <div><dt>Horário</dt><dd id="treino-horario"></dd></div>
+        <div><dt>Local</dt><dd id="treino-local"></dd></div>
       </dl>
     </div>
-  </section>
-
-  <section class="cena dia" data-tom="papel">
-    <h2 class="display" data-r="linhas">Como será o Dia 31?</h2>
-    <ol class="agenda" data-r="lista">
-      <li data-regua><span class="h">12h00</span><span class="o">Encontro no Arena</span></li>
-      <li data-regua><span class="h">12h00 às 14h00</span><span class="o">Evangelismo</span></li>
-      <li data-regua><span class="h">14h00</span><span class="o">Retorno ao ponto de encontro</span></li>
-      <li data-regua><span class="h">14h30</span><span class="o">Almoço na Asafe</span></li>
-      <li data-regua><span class="h">16h00</span><span class="o">Intercessão e oração</span></li>
-      <li data-regua><span class="h">17h00</span><span class="o">Preparação final</span></li>
-      <li class="final"><span class="h">18h00</span><span class="o">Culto Evangelístico</span></li>
-    </ol>
   </section>
 
   <!-- ============ 6. O CHAMADO ============ -->
@@ -769,7 +747,7 @@ button, a, input, select, label { touch-action: manipulation; }
   <!-- ============ 7. INSCRIÇÃO ============ -->
   <section class="cena participar" data-tom="papel">
     <h2 class="display" data-r="linhas">Como você pode participar?</h2>
-    <p class="lead" data-r="sobe">Escolha onde quer servir. A frente escolhida já vai marcada no formulário.</p>
+    <p class="lead" data-r="sobe">Escolha onde quer servir nas próximas ações. A frente escolhida já vai marcada no formulário.</p>
     <div class="chips" id="chips" data-r="lista">
       <button type="button" class="chip" data-frente="Evangelizando"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Evangelizando</span></button>
       <button type="button" class="chip" data-frente="Mídia"><span class="marcador" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="#EBE9E4" stroke-width="2"/></svg></span><span class="nome">Mídia</span></button>
@@ -783,7 +761,7 @@ button, a, input, select, label { touch-action: manipulation; }
   <section class="cena inscricao-secao" id="inscricao" data-tom="papel">
     <div class="quadro-form">
       <h2>Faça parte do movimento.</h2>
-      <p class="sub">Depois de se inscrever, você recebe as boas-vindas no WhatsApp, com o link do grupo do movimento.</p>
+      <p class="sub">Depois da inscrição, você recebe no WhatsApp o link do grupo do movimento. É por lá que avisamos as próximas ações e os próximos treinamentos.</p>
 
       <form id="form-inscricao" class="form-grade" novalidate>
         <div class="form-linha">
@@ -927,7 +905,7 @@ button, a, input, select, label { touch-action: manipulation; }
   <!-- ============ INSTAGRAM ============ -->
   <section class="cena ig-faixa" data-tom="preto" aria-label="Instagram do movimento">
     <a class="arroba js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" data-r="sobe">@beholdmvmt<svg class="seta" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
-    <p class="txt" data-r="sobe">Acompanhe o movimento: avisos, bastidores e tudo o que acontece, antes e depois do Dia 31.</p>
+    <p class="txt" data-r="sobe">Acompanhe o movimento: avisos, bastidores e as próximas ações.</p>
     <a class="botao js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener" data-r="sobe"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>Seguir no Instagram</a>
   </section>
 
@@ -945,7 +923,7 @@ button, a, input, select, label { touch-action: manipulation; }
       </div>
     </div>
     <footer>
-      <span>2026</span>
+      <span>Desde 31 · 10 · 2026</span>
       <span>Igreja Asafe · Taboão da Serra</span>
       <a class="js-instagram" href="https://www.instagram.com/beholdmvmt" target="_blank" rel="noopener">Instagram @beholdmvmt</a>
       <span>Contemple Cristo</span>
@@ -966,11 +944,12 @@ var CONFIG = {
   // Link do Instagram do movimento, ex.: "https://instagram.com/beholdmovement"
   INSTAGRAM_URL: "https://www.instagram.com/beholdmvmt",
 
-  // Treinamento do comissionamento (deixe "" para mostrar "A definir")
-  TREINAMENTO: {
-    data: "Terça-feira, 27 de outubro",
-    horario: "20h",
-    local: "Online · o link será enviado no grupo do WhatsApp"
+  // Próximo treinamento. A seção só aparece com uma data futura em "inicio",
+  // no formato "AAAA-MM-DDTHH:MM", horário de Brasília (ex.: "2027-02-10T20:00").
+  // Três horas depois do início ela some sozinha. Deixe "" quando não houver data.
+  PROXIMO_TREINAMENTO: {
+    inicio: "",
+    local: "Online · o link é enviado no grupo do WhatsApp"
   }
 };
 
@@ -978,12 +957,23 @@ var CONFIG = {
   "use strict";
   var reduzido = document.documentElement.classList.contains("reduz") || !document.documentElement.classList.contains("mov");
 
-  /* ---------- placeholders configuráveis ---------- */
-  ["data", "horario", "local"].forEach(function (k) {
-    var v = CONFIG.TREINAMENTO[k];
-    var el = document.getElementById("treino-" + k);
-    if (v) el.textContent = v; else { el.textContent = "A definir"; el.classList.add("vazio"); }
-  });
+  /* ---------- próximo treinamento: aparece só com data futura ---------- */
+  (function () {
+    var t = CONFIG.PROXIMO_TREINAMENTO || {};
+    var texto = (t.inicio || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(texto)) return;
+    var inicio = new Date(texto + ":00-03:00");
+    if (isNaN(inicio) || Date.now() > inicio.getTime() + 3 * 60 * 60 * 1000) return;
+    var fuso = { timeZone: "America/Sao_Paulo" };
+    var dia = new Intl.DateTimeFormat("pt-BR", Object.assign({ weekday: "long", day: "numeric", month: "long" }, fuso)).format(inicio);
+    var partes = new Intl.DateTimeFormat("pt-BR", Object.assign({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, fuso)).formatToParts(inicio);
+    var h = "", m = "";
+    partes.forEach(function (p) { if (p.type === "hour") h = String(+p.value); if (p.type === "minute") m = p.value; });
+    document.getElementById("treino-data").textContent = dia.charAt(0).toUpperCase() + dia.slice(1);
+    document.getElementById("treino-horario").textContent = h + "h" + (m === "00" ? "" : m);
+    document.getElementById("treino-local").textContent = t.local || "Enviado no grupo do WhatsApp";
+    document.getElementById("treino").hidden = false;
+  })();
   document.querySelectorAll(".js-instagram").forEach(function (a) { a.href = CONFIG.INSTAGRAM_URL; });
 
   /* ---------- mapa do Brasil (expansão de energia nacional a partir de Taboão da Serra) ---------- */
@@ -1234,7 +1224,7 @@ var CONFIG = {
       site: el_.site ? el_.site.value : "",
       telefone_e164: "+55" + el_.telefone.value.replace(/\D/g, ""),
       consentimento: el_.lgpd && el_.lgpd.checked ? "sim" : "nao",
-      evento: "Behold Movement · Dia 31",
+      evento: "Behold Movement",
       enviado_em: new Date().toISOString()
     };
     var corpo = new URLSearchParams();
@@ -1253,7 +1243,7 @@ var CONFIG = {
     envio.then(function () {
       form.reset(); marcarChips(); cepStatus.hidden = true;
       estadoMsg.className = "estado";
-      estadoMsg.textContent = "Inscrição recebida, " + dados.nome.split(" ")[0] + "! Em instantes você recebe as boas-vindas no WhatsApp, com o link do grupo. Enquanto isso, siga ";
+      estadoMsg.textContent = "Inscrição recebida, " + dados.nome.split(" ")[0] + "! Em instantes você recebe no WhatsApp o link do grupo do movimento, onde avisamos as próximas ações. Enquanto isso, siga ";
       var igMsg = document.createElement("a");
       igMsg.className = "ig-link"; igMsg.href = CONFIG.INSTAGRAM_URL; igMsg.target = "_blank"; igMsg.rel = "noopener"; igMsg.textContent = "@beholdmvmt";
       estadoMsg.appendChild(igMsg);

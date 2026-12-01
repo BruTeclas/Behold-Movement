@@ -95,7 +95,7 @@ const conferir = (nome, cond, extra) => (cond ? ok : falhas).push(nome + (extra 
     const esperado = ['nome', 'sobrenome', 'telefone', 'email', 'cep', 'endereco', 'numero', 'bairro', 'cidade', 'uf', 'igreja', 'ministerio', 'site', 'telefone_e164', 'consentimento', 'evento', 'enviado_em'];
     conferir('payload com os mesmos campos e ordem', JSON.stringify(campos) === JSON.stringify(esperado), campos.join(','));
     const d = envios[0] ? Object.fromEntries(new URLSearchParams(envios[0])) : {};
-    conferir('payload: valores', d.email === 'maria@exemplo.com' && d.telefone_e164 === '+5511912345678' && d.ministerio === 'Mídia' && d.uf === 'SP' && d.consentimento === 'sim' && d.evento === 'Behold Movement · Dia 31', JSON.stringify(d));
+    conferir('payload: valores', d.email === 'maria@exemplo.com' && d.telefone_e164 === '+5511912345678' && d.ministerio === 'Mídia' && d.uf === 'SP' && d.consentimento === 'sim' && d.evento === 'Behold Movement', JSON.stringify(d));
     const msg = await page.textContent('#estado');
     conferir('mensagem de sucesso', /Inscrição recebida, Maria!/.test(msg), msg);
     conferir('botão volta ao normal', (await page.textContent('.botao-enviar .rotulo-botao')) === 'Enviar inscrição');
@@ -131,7 +131,33 @@ const conferir = (nome, cond, extra) => (cond ? ok : falhas).push(nome + (extra 
     await ctx.close();
   }
 
-  // 4) GSAP fora do ar: a página volta ao estático (tudo visível)
+  // 4) próximo treinamento: escondido sem data, visível com data futura, escondido de novo depois dela
+  async function comTreinamento(inicio) {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    const html = fs.readFileSync(path.join(pasta, 'index.html'), 'utf8');
+    if (inicio !== null && !html.includes('inicio: "",')) throw new Error('CONFIG.PROXIMO_TREINAMENTO.inicio não está vazio no index.html');
+    await page.route('**/*', (route) => {
+      const u = route.request().url();
+      if (u === base) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: inicio === null ? html : html.replace('inicio: "",', `inicio: "${inicio}",`) });
+      if (u.startsWith(base)) return route.continue();
+      return route.abort();
+    });
+    await page.goto(base, { waitUntil: 'load' });
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ({ escondido: document.getElementById('treino').hidden, data: document.getElementById('treino-data').textContent, hora: document.getElementById('treino-horario').textContent }));
+    await ctx.close();
+    return r;
+  }
+  const fmt = (d) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 16); // horário de Brasília, sem fuso
+  const semData = await comTreinamento(null);
+  conferir('treinamento escondido sem data', semData.escondido, JSON.stringify(semData));
+  const futuro = await comTreinamento(fmt(new Date(Date.now() + 10 * 86400e3)).slice(0, 11) + '20:30');
+  conferir('treinamento aparece com data futura', !futuro.escondido && /^[A-ZÇ][a-zçá-]+(-feira)?, \d{1,2} de [a-zç]+$/.test(futuro.data) && futuro.hora === '20h30', JSON.stringify(futuro));
+  const passado = await comTreinamento(fmt(new Date(Date.now() - 4 * 3600e3)));
+  conferir('treinamento some depois que a data passa', passado.escondido, JSON.stringify(passado));
+
+  // 5) GSAP fora do ar: a página volta ao estático (tudo visível)
   {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();

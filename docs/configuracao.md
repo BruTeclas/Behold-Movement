@@ -40,7 +40,26 @@ Se a mesma pessoa se inscrever de novo com o mesmo telefone, a linha dela na pla
 | `scripts/simular-n8n.js`, `scripts/testar-fluxos.js` | Simulador e testes dos workflows, sem tocar em nada real (veja *Testes*) |
 | `scripts/testar-site.js` | Testes do site no navegador, com o webhook e o ViaCEP simulados (veja *Testes*) |
 
-Para mudar o site, edite os arquivos da pasta `site/` e publique de novo no Coolify (Redeploy). O treinamento (data, horário e local) fica no bloco `CONFIG.TREINAMENTO` de `site/index.html`.
+Para mudar o site, edite os arquivos da pasta `site/` e publique de novo no Coolify (Redeploy).
+
+### Próximo treinamento no site
+
+A seção do treinamento fica escondida até existir uma data. Para mostrar, preencha `CONFIG.PROXIMO_TREINAMENTO` em `site/index.html`:
+
+```js
+PROXIMO_TREINAMENTO: {
+  inicio: "2027-02-10T20:00",   // AAAA-MM-DDTHH:MM, horário de Brasília
+  local: "Online · o link é enviado no grupo do WhatsApp"
+}
+```
+
+O site escreve a data por extenso ("Quarta-feira, 10 de fevereiro", "20h") e esconde a seção sozinho três horas depois do início, para nunca mostrar data vencida. Sem data, deixe `inicio: ""`.
+
+### Depois do Dia 31
+
+Desde dezembro de 2026 o site conta que o movimento começou em 31 de outubro de 2026 e agora se expande ("O dia 31 foi só o começo"). A programação do Dia 31 saiu do site, e a inscrição fala do próximo passo: entrar no grupo do WhatsApp, onde são avisadas as próximas ações. O campo `evento` enviado ao n8n passou de "Behold Movement · Dia 31" para "Behold Movement" (o n8n não usa esse campo).
+
+**Pendente no n8n:** a mensagem de boas-vindas (WhatsApp e e-mail) e o reenvio ainda falam do Dia 31 e do treinamento de 27/10. Atualize esses textos antes de religar o reenvio.
 
 ### Movimento do site
 

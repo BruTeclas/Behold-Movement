@@ -142,7 +142,8 @@
         }
       });
       $$("[data-risco]").forEach(function (el) {
-        gsap.to(el, { "--risco": 1, duration: 0.9, delay: 0.35, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 80%", once: true } });
+        var atraso = parseFloat(el.getAttribute("data-risco-atraso")) || 0.35;
+        gsap.to(el, { "--risco": 1, duration: 0.9, delay: atraso, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 80%", once: true } });
       });
     }
   }
